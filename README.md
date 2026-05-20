@@ -6,6 +6,8 @@ An interactive Unity 6 sandbox that turns introductory mechanics into walk-up ex
 ![C#](https://img.shields.io/badge/-C%23-black?style=for-the-badge&logoColor=white&logo=csharp&color=239120)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
+**▶ Live demo:** <https://nathanaelhub.github.io/physics-museum/>
+
 ---
 
 ## Exhibits
@@ -86,7 +88,44 @@ physics-museum/
         │   └── ImpulseShooter.cs        # screen-centre raycast → AddForceAtPosition
         └── Managers/
             └── ExhibitResetManager.cs   # snapshot & restore every exhibit
+docs/                                    # served by GitHub Pages
+├── .nojekyll                            # disable Jekyll so Unity assets aren't dropped
+├── index.html                           # placeholder until the WebGL build lands here
+├── Build/                               # (Unity WebGL output — created by the editor)
+├── TemplateData/                        # (Unity WebGL output — created by the editor)
+└── screenshots/                         # GIFs / stills referenced from this README
 ```
+
+---
+
+## Building for the Web (GitHub Pages)
+
+The live demo is served from the [`docs/`](./docs) folder of this repo via GitHub Pages. To refresh it with your latest scene:
+
+### 1. Build WebGL in Unity
+
+1. **File → Build Settings → WebGL → Switch Platform.**
+2. **Player Settings → Publishing Settings → Compression Format: `Disabled`** *(or `Gzip` with Decompression Fallback enabled).* GitHub Pages doesn't serve gzip/brotli `Content-Encoding` headers for `.unityweb` files, so the browser has to handle decompression itself.
+3. Add every exhibit scene to **Scenes in Build**.
+4. **Build** → output folder: `docs/` (overwrite the placeholder `index.html`).
+
+### 2. Commit & push
+
+```bash
+git add docs/
+git commit -m "Update WebGL build"
+git push
+```
+
+GitHub Pages will pick up the new build within ~30 s. If you renamed the output, make sure `docs/index.html` still exists at the top — Pages won't auto-discover a nested `index.html`.
+
+### 3. Keep the `.nojekyll` file
+
+`docs/.nojekyll` (empty file) disables Jekyll processing. Unity's WebGL build references files with underscore-prefixed names (e.g. inside `TemplateData/`), which Jekyll silently drops by default. Don't delete it.
+
+### Notes on size
+
+A bare-bones WebGL build typically lands at **15–25 MB**. With Decompression Fallback enabled and several exhibits' worth of physics scenes, expect **30–50 MB**. GitHub's soft repo size limit is 1 GB and Pages bandwidth is 100 GB/month — plenty of headroom for a portfolio piece, but consider squashing/force-pushing if you iterate on builds frequently.
 
 ---
 
