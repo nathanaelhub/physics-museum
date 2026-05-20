@@ -3,103 +3,916 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Physics Museum — Coming soon</title>
-  <meta name="description" content="An interactive Unity 6 sandbox of introductory mechanics exhibits." />
+  <meta name="description" content="Physics Museum — a catalogue of six Unity 6 exhibits illustrating classical mechanics. Source on GitHub." />
+  <meta name="color-scheme" content="light" />
+  <title>Physics Museum · Catalogue of Exhibits</title>
+
+  <!-- Typography ---------------------------------------------------------- -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=JetBrains+Mono:ital,wght@0,400..600;1,400&display=swap"
+    rel="stylesheet">
+
+  <!-- KaTeX --------------------------------------------------------------- -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+        integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+"
+        crossorigin="anonymous">
+  <script defer
+          src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+          integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg"
+          crossorigin="anonymous"></script>
+  <script defer
+          src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk"
+          crossorigin="anonymous"
+          onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\\\[',right:'\\\\]',display:true},{left:'\\\\(',right:'\\\\)',display:false}],throwOnError:false,strict:'ignore'})"></script>
+
+  <!-- highlight.js (C# language only, custom theme below) ----------------- -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"
+          integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9pnhu6uVVI4l+8EGGlFCill5xG1iC8RWcjAEEdusOdwL+jM5SqmCQv1Q=="
+          crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"
+          integrity="sha512-jbi9eyuVQ2zKMHA42mbktiHnZ8eXTzj0OMHJ/sN/Vss8VL/I/8phxsCk2y+5/q8oA1cMlpJ47C4XUEZ7vJYjGw=="
+          crossorigin="anonymous"></script>
+
   <style>
-    :root { color-scheme: dark; }
+    /* ─────────────────────────────────────────────────────────────────────
+       PHYSICS MUSEUM · Catalogue of Exhibits
+       Design language: antiquarian scientific journal meets gallery placard.
+       Cream paper, deep ink, oxblood accents, Fraunces variable serif.
+       ───────────────────────────────────────────────────────────────────── */
+
+    :root {
+      /* paper & ink */
+      --paper:        #efe7d6;
+      --paper-deep:   #e6dcc6;   /* code blocks, formula plinths   */
+      --paper-light:  #f5efe0;   /* hover wash                     */
+      --ink:          #1a1611;
+      --ink-soft:     #3b342a;
+      --ink-mute:     #6f6452;
+
+      /* accents */
+      --oxblood:      #7a2823;
+      --oxblood-deep: #5a1814;
+      --inkblue:      #28425e;
+      --gold:         #8a6c34;
+      --moss:         #4a5d33;
+      --burnt:        #a25f24;
+      --sepia-mute:   #847559;
+
+      /* lines */
+      --rule:         #c4b89c;
+      --rule-soft:    #d6cdb4;
+
+      /* type */
+      --display: "Fraunces", "EB Garamond", "Times New Roman", Georgia, serif;
+      --body:    "Fraunces", "EB Garamond", "Times New Roman", Georgia, serif;
+      --mono:    "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    /* ── Reset + base ─────────────────────────────────────────────────── */
+    *,*::before,*::after { box-sizing: border-box; }
+
     html, body {
       margin: 0;
-      min-height: 100vh;
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(ellipse at top, #1b1d2b 0%, #0b0c14 60%);
-      color: #e8e8f0;
-      display: grid;
-      place-items: center;
-      padding: 2rem;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      font-variation-settings: "opsz" 14, "wght" 400, "SOFT" 50;
+      font-feature-settings: "onum" 1, "kern" 1, "liga" 1;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
-    main {
-      max-width: 36rem;
-      text-align: center;
-    }
-    h1 {
-      font-size: clamp(2rem, 5vw, 3rem);
-      margin: 0 0 0.4rem;
-      letter-spacing: -0.02em;
-    }
-    .tagline {
-      color: #b8b8d0;
-      margin: 0 0 2rem;
-      font-size: 1.05rem;
-    }
-    .status {
-      display: inline-block;
-      padding: 0.35rem 0.85rem;
-      border: 1px solid #3a3a5a;
-      border-radius: 999px;
-      background: #1a1c2a;
-      font-size: 0.85rem;
-      color: #a0a0c0;
-      margin-bottom: 1.5rem;
-    }
-    .status::before {
+
+    /* Paper grain — subtle SVG noise overlay, fixed to viewport,
+       blended in so it doesn't muddy the type.                          */
+    body::before {
       content: "";
-      display: inline-block;
-      width: 0.5rem;
-      height: 0.5rem;
-      border-radius: 999px;
-      background: #f5b454;
-      margin-right: 0.5rem;
-      vertical-align: 1px;
-      box-shadow: 0 0 8px #f5b454;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.45;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'>\
+<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/>\
+<feColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.48 0 0 0 0 0.37 0 0 0 0.42 0'/></filter>\
+<rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+      background-size: 220px 220px;
     }
-    ul {
+
+    /* Edge vignette — gives the page the gentle border darkening of
+       a fine art print. Layered above grain, below content.            */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(120% 80% at 50% 50%,
+                  transparent 55%, rgba(60,42,18,0.10) 100%);
+    }
+
+    main, header, footer { position: relative; z-index: 3; }
+
+    a {
+      color: var(--inkblue);
+      text-decoration: none;
+      border-bottom: 1px solid var(--rule);
+      transition: color .15s ease, border-color .15s ease;
+    }
+    a:hover { color: var(--oxblood); border-bottom-color: var(--oxblood); }
+
+    ::selection { background: var(--oxblood); color: var(--paper-light); }
+
+    /* ── Layout shell ─────────────────────────────────────────────────── */
+    .shell {
+      max-width: 60rem;
+      margin: 0 auto;
+      padding: 5rem clamp(1.5rem, 5vw, 4rem) 4rem;
+    }
+
+    /* ── Masthead ─────────────────────────────────────────────────────── */
+    .masthead {
+      text-align: center;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid var(--rule);
+      position: relative;
+    }
+    .masthead .eyebrow {
+      font-family: var(--body);
+      font-variation-settings: "opsz" 11, "wght" 500;
+      font-feature-settings: "smcp" 1, "c2sc" 1, "kern" 1, "onum" 0, "lnum" 1;
+      letter-spacing: 0.32em;
+      font-size: 0.78rem;
+      color: var(--oxblood);
+      text-transform: lowercase;       /* opentype small-caps will handle it */
+      margin: 0 0 1.25rem;
+    }
+    .masthead h1 {
+      font-family: var(--display);
+      font-variation-settings: "opsz" 144, "wght" 800, "SOFT" 30;
+      font-size: clamp(3.4rem, 8.5vw, 6.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.025em;
+      margin: 0;
+      color: var(--ink);
+    }
+    .masthead h1 .ampersand { color: var(--oxblood); font-style: italic; font-weight: 400; }
+    .masthead .subtitle {
+      font-family: var(--display);
+      font-variation-settings: "opsz" 24, "wght" 400, "SOFT" 60;
+      font-style: italic;
+      font-size: clamp(1.05rem, 1.7vw, 1.25rem);
+      color: var(--ink-soft);
+      margin: 1.2rem auto 0;
+      max-width: 32rem;
+      line-height: 1.45;
+    }
+
+    .meta {
+      display: flex;
+      gap: 1.6rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 2.4rem;
+      font-variation-settings: "opsz" 11, "wght" 500;
+      font-feature-settings: "smcp" 1, "c2sc" 1, "lnum" 1;
+      font-size: 0.74rem;
+      letter-spacing: 0.18em;
+      text-transform: lowercase;
+      color: var(--ink-mute);
+    }
+    .meta span { display: inline-flex; gap: 0.55em; align-items: baseline; }
+    .meta b { color: var(--ink); font-weight: 600; }
+    .meta a { border-bottom: none; color: var(--ink); }
+    .meta a:hover { color: var(--oxblood); }
+    .meta-dot {
+      display: inline-block; width: 4px; height: 4px;
+      background: var(--oxblood); border-radius: 50%;
+      transform: translateY(-3px);
+    }
+
+    /* ── Intro paragraph (drop-cap) ───────────────────────────────────── */
+    .intro {
+      margin: 4rem auto 0;
+      max-width: 36rem;
+      font-variation-settings: "opsz" 18, "wght" 380;
+      font-size: 1.125rem;
+      line-height: 1.7;
+      color: var(--ink-soft);
+    }
+    .intro::first-letter {
+      font-family: var(--display);
+      font-variation-settings: "opsz" 144, "wght" 700;
+      font-size: 4.4rem;
+      float: left;
+      line-height: 0.85;
+      padding: 0.32rem 0.55rem 0 0;
+      color: var(--oxblood);
+    }
+
+    /* ── Index card ───────────────────────────────────────────────────── */
+    .index {
+      margin: 4rem auto 0;
+      padding: 1.8rem 2rem;
+      border: 1px solid var(--rule);
+      background: linear-gradient(180deg, var(--paper-light) 0%, var(--paper-deep) 100%);
+      max-width: 36rem;
+      position: relative;
+    }
+    .index::before, .index::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 70%;
+      height: 1px;
+      background: var(--rule);
+    }
+    .index::before { top: 6px; }
+    .index::after  { bottom: 6px; }
+    .index h2 {
+      font-variation-settings: "opsz" 11, "wght" 600;
+      font-feature-settings: "smcp" 1, "c2sc" 1, "lnum" 1;
+      text-transform: lowercase;
+      letter-spacing: 0.32em;
+      font-size: 0.78rem;
+      color: var(--oxblood);
+      text-align: center;
+      margin: 0 0 1.1rem;
+    }
+    .index ol {
       list-style: none;
       padding: 0;
-      margin: 1.5rem 0 0;
+      margin: 0;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.5rem 1.2rem;
-      text-align: left;
-      color: #c0c0d8;
-      font-size: 0.95rem;
+      column-gap: 2rem;
+      row-gap: 0.45rem;
+      counter-reset: idx;
     }
-    ul li::before {
-      content: "→ ";
-      color: #6d6df0;
+    @media (max-width: 38rem) { .index ol { grid-template-columns: 1fr; } }
+    .index li {
+      display: grid;
+      grid-template-columns: 2.2rem 1fr;
+      align-items: baseline;
+      font-variation-settings: "opsz" 16, "wght" 420;
+      font-size: 1.02rem;
     }
-    a {
-      color: #9b9bf5;
-      text-decoration: none;
-      border-bottom: 1px dotted #4a4a8a;
+    .index li .num {
+      font-variation-settings: "opsz" 36, "wght" 600;
+      font-style: italic;
+      color: var(--oxblood);
+      letter-spacing: 0.04em;
     }
-    a:hover { color: #c0c0ff; border-bottom-color: #9b9bf5; }
-    footer {
-      margin-top: 2.5rem;
-      color: #6a6a8a;
+    .index a {
+      border-bottom: 1px dotted transparent;
+      color: var(--ink);
+    }
+    .index a:hover { border-bottom-color: var(--oxblood); color: var(--oxblood); }
+
+    /* ── Ornament rule ────────────────────────────────────────────────── */
+    .ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      margin: 4.5rem 0 3rem;
+      color: var(--oxblood);
+    }
+    .ornament::before, .ornament::after {
+      content: "";
+      flex: 1;
+      max-width: 8rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--rule), transparent);
+    }
+    .ornament .glyph {
+      font-family: var(--display);
+      font-variation-settings: "opsz" 60, "wght" 400;
+      font-size: 1.4rem;
+      line-height: 1;
+      color: var(--oxblood);
+      opacity: 0.85;
+    }
+
+    /* ── Exhibit ──────────────────────────────────────────────────────── */
+    .exhibit {
+      padding: 1rem 0 0;
+      scroll-margin-top: 2rem;
+    }
+    .placard {
+      display: grid;
+      grid-template-columns: 6rem 1fr;
+      gap: 1.5rem;
+      align-items: start;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 44rem) {
+      .placard { grid-template-columns: 1fr; gap: 0.5rem; }
+    }
+    .placard .roman {
+      font-family: var(--display);
+      font-variation-settings: "opsz" 144, "wght" 700, "SOFT" 30;
+      font-style: italic;
+      font-size: clamp(3.6rem, 7vw, 5.4rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      color: var(--oxblood);
+      text-align: right;
+      padding-top: 0.2rem;
+      position: relative;
+    }
+    @media (max-width: 44rem) {
+      .placard .roman { text-align: left; font-size: 3.2rem; }
+    }
+    .placard .roman::after {
+      content: "·";
+      color: var(--oxblood);
+      margin-left: 0.05em;
+      font-weight: 400;
+    }
+    .placard .head .label {
+      font-variation-settings: "opsz" 11, "wght" 600;
+      font-feature-settings: "smcp" 1, "c2sc" 1, "lnum" 1;
+      text-transform: lowercase;
+      letter-spacing: 0.28em;
+      font-size: 0.72rem;
+      color: var(--ink-mute);
+      margin-bottom: 0.55rem;
+    }
+    .placard .head h2 {
+      font-family: var(--display);
+      font-variation-settings: "opsz" 96, "wght" 600, "SOFT" 25;
+      font-size: clamp(1.85rem, 4vw, 2.45rem);
+      line-height: 1.05;
+      letter-spacing: -0.018em;
+      margin: 0;
+      color: var(--ink);
+    }
+    .placard .head .hook {
+      font-style: italic;
+      font-variation-settings: "opsz" 20, "wght" 420;
+      font-size: 1.08rem;
+      color: var(--ink-soft);
+      margin: 0.8rem 0 0;
+      line-height: 1.45;
+      max-width: 34rem;
+    }
+
+    /* ── Formula plinth ───────────────────────────────────────────────── */
+    .plinth {
+      margin: 2rem 0 2rem;
+      padding: 1.75rem 1.5rem;
+      background: var(--paper-deep);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      position: relative;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .plinth::before, .plinth::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--rule);
+    }
+    .plinth::before { top: -1px; left: -1px;  border-right: 0; border-bottom: 0; }
+    .plinth::after  { top: -1px; right: -1px; border-left: 0;  border-bottom: 0; }
+    .plinth .corner-bl, .plinth .corner-br {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--rule);
+      bottom: -1px;
+    }
+    .plinth .corner-bl { left: -1px;  border-right: 0; border-top: 0; }
+    .plinth .corner-br { right: -1px; border-left: 0;  border-top: 0; }
+
+    .plinth .stamp {
+      position: absolute;
+      top: -0.65rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--paper);
+      padding: 0 0.85rem;
+      font-variation-settings: "opsz" 11, "wght" 600;
+      font-feature-settings: "smcp" 1, "c2sc" 1, "lnum" 1;
+      letter-spacing: 0.28em;
+      font-size: 0.7rem;
+      text-transform: lowercase;
+      color: var(--oxblood);
+    }
+    .plinth .katex { font-size: 1.35em !important; color: var(--ink); }
+    .plinth .katex-display { margin: 0 !important; }
+
+    /* ── Code excerpt ─────────────────────────────────────────────────── */
+    .excerpt {
+      position: relative;
+      margin: 0 0 1.5rem;
+      padding: 0;
+    }
+    .excerpt .src-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-variation-settings: "opsz" 11, "wght" 500;
+      font-feature-settings: "smcp" 1, "c2sc" 1, "lnum" 1;
+      letter-spacing: 0.22em;
+      font-size: 0.7rem;
+      text-transform: lowercase;
+      color: var(--ink-mute);
+      padding: 0 0 0.45rem;
+      border-bottom: 1px solid var(--rule-soft);
+      margin-bottom: 0;
+    }
+    .excerpt .src-label .filename { color: var(--ink); }
+    .excerpt .src-label .lang::before { content: "—"; margin: 0 0.5em; color: var(--rule); }
+    .excerpt pre {
+      margin: 0;
+      padding: 1.1rem 1.2rem 1.2rem 1.4rem;
+      background: var(--paper-deep);
+      border-left: 3px solid var(--oxblood);
+      overflow-x: auto;
+      font-family: var(--mono);
       font-size: 0.85rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+    .excerpt pre code { font-family: inherit; background: none; padding: 0; }
+
+    /* Custom hljs theme tuned to the paper palette ---------------------- */
+    .hljs                  { background: transparent; color: var(--ink); }
+    .hljs-comment,
+    .hljs-doctag,
+    .hljs-quote            { color: var(--sepia-mute); font-style: italic; }
+    .hljs-keyword,
+    .hljs-built_in,
+    .hljs-literal          { color: var(--oxblood); font-weight: 500; }
+    .hljs-type,
+    .hljs-class .hljs-title,
+    .hljs-title.class_,
+    .hljs-symbol           { color: var(--inkblue); }
+    .hljs-title.function_,
+    .hljs-function .hljs-title { color: var(--ink); font-weight: 600; font-style: italic; }
+    .hljs-string,
+    .hljs-attr             { color: var(--moss); }
+    .hljs-number,
+    .hljs-meta             { color: var(--burnt); }
+    .hljs-params           { color: var(--ink); }
+    .hljs-variable,
+    .hljs-name             { color: var(--ink); }
+    .hljs-punctuation      { color: var(--ink-mute); }
+
+    /* ── Design note ──────────────────────────────────────────────────── */
+    .note {
+      margin: 1.5rem 0 0;
+      padding: 0.2rem 0 0 1.6rem;
+      border-left: 1px solid var(--rule);
+      font-variation-settings: "opsz" 18, "wght" 400;
+      font-style: italic;
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      max-width: 38rem;
+    }
+    .note .note-label {
+      display: block;
+      font-variation-settings: "opsz" 11, "wght" 600;
+      font-feature-settings: "smcp" 1, "c2sc" 1, "lnum" 1;
+      letter-spacing: 0.28em;
+      font-size: 0.72rem;
+      text-transform: lowercase;
+      color: var(--oxblood);
+      font-style: normal;
+      margin-bottom: 0.5rem;
+    }
+    .note em {
+      font-style: normal;
+      font-variation-settings: "opsz" 18, "wght" 500;
+      color: var(--ink);
+    }
+    .note code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      font-style: normal;
+      color: var(--oxblood-deep);
+      background: var(--paper-light);
+      padding: 0.05em 0.35em;
+      border: 1px solid var(--rule-soft);
+    }
+
+    /* ── Coda / footer ────────────────────────────────────────────────── */
+    .coda {
+      margin-top: 5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--rule);
+      text-align: center;
+      font-variation-settings: "opsz" 12, "wght" 400;
+      font-size: 0.85rem;
+      color: var(--ink-mute);
+      line-height: 1.7;
+    }
+    .coda .pair {
+      display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap;
+      margin-top: 0.45rem;
+      font-variation-settings: "opsz" 11, "wght" 500;
+      font-feature-settings: "smcp" 1, "c2sc" 1, "lnum" 1;
+      letter-spacing: 0.2em;
+      text-transform: lowercase;
+      font-size: 0.73rem;
+    }
+    .coda .pair a { border-bottom: none; color: var(--ink); }
+    .coda .pair a:hover { color: var(--oxblood); }
+    .coda .pressmark {
+      font-family: var(--display);
+      font-variation-settings: "opsz" 144, "wght" 700, "SOFT" 0;
+      font-size: 2.4rem;
+      line-height: 1;
+      color: var(--oxblood);
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    /* ── Subtle entrance animation ────────────────────────────────────── */
+    @media (prefers-reduced-motion: no-preference) {
+      .masthead h1, .masthead .subtitle, .meta, .intro, .index, .exhibit {
+        opacity: 0;
+        transform: translateY(8px);
+        animation: rise 0.7s cubic-bezier(.2,.6,.2,1) forwards;
+      }
+      .masthead h1      { animation-delay: 0.05s; }
+      .masthead .subtitle { animation-delay: 0.18s; }
+      .meta             { animation-delay: 0.3s; }
+      .intro            { animation-delay: 0.4s; }
+      .index            { animation-delay: 0.5s; }
+      .exhibit          { animation-delay: 0.6s; }
+      @keyframes rise {
+        to { opacity: 1; transform: translateY(0); }
+      }
     }
   </style>
 </head>
 <body>
-  <main>
-    <span class="status">WebGL build pending</span>
-    <h1>Physics Museum</h1>
-    <p class="tagline">
-      An interactive Unity 6 sandbox of introductory mechanics —
-      projectiles, friction, terminal velocity, torque, and a first-person
-      impulse shooter.
+
+<div class="shell">
+
+  <!-- ═══════════════════════ MASTHEAD ═══════════════════════ -->
+  <header class="masthead">
+    <p class="eyebrow">Catalogue No. I — Mechanics</p>
+    <h1>Physics<br>Museum</h1>
+    <p class="subtitle">
+      Six exhibits in classical mechanics, written as Unity&nbsp;6 components.
+      A catalogue of the code, the equations, and the choices behind each piece.
     </p>
-    <ul>
-      <li>Kinematic Catapult</li>
-      <li>Drag Race</li>
-      <li>Friction Ramps</li>
-      <li>Skydiver + Parachute</li>
-      <li>Impulse Shooter</li>
-      <li>Spin Cabinet</li>
-    </ul>
-    <footer>
-      Source: <a href="https://github.com/nathanaelhub/physics-museum">github.com/nathanaelhub/physics-museum</a>
-    </footer>
-  </main>
+    <div class="meta">
+      <span><b>Engine</b><span class="meta-dot"></span>Unity 6</span>
+      <span><b>Language</b><span class="meta-dot"></span>C# · .NET&nbsp;Standard&nbsp;2.1</span>
+      <span><b>Physics</b><span class="meta-dot"></span>PhysX (built-in)</span>
+      <span><b>Source</b><span class="meta-dot"></span><a href="https://github.com/nathanaelhub/physics-museum">github.com / physics-museum</a></span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════ INTRO ═══════════════════════ -->
+  <p class="intro">
+    The Museum is a sandbox for first-year mechanics: a kinematic catapult that
+    obeys nothing but its formula; a drag race between identically-thrusted but
+    differently-massed cubes; a skydiver who pulls a parachute; and a
+    first-person impulse shooter that knocks Rigidbody towers down. The repository
+    is the catalogue — the code is the exhibits. What follows is the wall text.
+  </p>
+
+  <!-- ═══════════════════════ INDEX ═══════════════════════ -->
+  <nav class="index" aria-label="Catalogue index">
+    <h2>The Exhibits</h2>
+    <ol>
+      <li><span class="num">I</span><a href="#catapult">Kinematic Catapult</a></li>
+      <li><span class="num">II</span><a href="#drag-race">Drag Race</a></li>
+      <li><span class="num">III</span><a href="#skydiver">Skydiver &amp; Parachute</a></li>
+      <li><span class="num">IV</span><a href="#impulse">Impulse Shooter</a></li>
+      <li><span class="num">V</span><a href="#spin">Spin Cabinet</a></li>
+      <li><span class="num">VI</span><a href="#reset">Reset Plinth</a></li>
+    </ol>
+  </nav>
+
+  <!-- ═══════════════════════ EXHIBIT I — CATAPULT ═══════════════════════ -->
+  <div class="ornament"><span class="glyph">⁂</span></div>
+  <section class="exhibit" id="catapult">
+    <div class="placard">
+      <div class="roman">I</div>
+      <div class="head">
+        <p class="label">Exhibit One — Kinematic</p>
+        <h2>The Kinematic Catapult</h2>
+        <p class="hook">A projectile that obeys only its formula — no Rigidbody, no contacts, no integration noise.</p>
+      </div>
+    </div>
+
+    <div class="plinth">
+      <span class="stamp">Equation of Motion</span>
+      <div>\[ x_f \;=\; \tfrac{1}{2}\,a\,t^{2} \;+\; v_i\,t \;+\; x_i \]</div>
+      <span class="corner-bl"></span><span class="corner-br"></span>
+    </div>
+
+    <div class="excerpt">
+      <div class="src-label">
+        <span><span class="filename">KinematicProjectile.cs</span><span class="lang">Update()</span></span>
+        <span>L · 61–74</span>
+      </div>
+<pre><code class="language-csharp">private void Update()
+{
+    if (!isLaunched) return;
+
+    timeElapsed += Time.deltaTime;
+
+    // x_f = 0.5 * a * t² + v_i * t + x_i
+    Vector3 newPosition =
+        0.5f * constantAcceleration * (timeElapsed * timeElapsed)
+        + initialVelocity * timeElapsed
+        + initialPosition;
+
+    transform.position = newPosition;
+}</code></pre>
+    </div>
+
+    <p class="note">
+      <span class="note-label">On Design</span>
+      The Catapult is intentionally not a <em>Rigidbody</em>. Drag, substep integration,
+      and contact resolution would all stamp their fingerprints on the trajectory —
+      and the trajectory is the exhibit. Writing <code>transform.position</code>
+      directly leaves the formula pure: <em>what you see is what the equation says.</em>
+    </p>
+  </section>
+
+  <!-- ═══════════════════════ EXHIBIT II — DRAG RACE ═══════════════════════ -->
+  <div class="ornament"><span class="glyph">⁂</span></div>
+  <section class="exhibit" id="drag-race">
+    <div class="placard">
+      <div class="roman">II</div>
+      <div class="head">
+        <p class="label">Exhibit Two — Newton's Second</p>
+        <h2>The Drag Race</h2>
+        <p class="hook">Two cubes, identical thrust, ten-fold mass difference. The same equation explains both.</p>
+      </div>
+    </div>
+
+    <div class="plinth">
+      <span class="stamp">Newton's Second</span>
+      <div>\[ F \;=\; m\,a \qquad \Longrightarrow \qquad a \;=\; \dfrac{F}{m} \]</div>
+      <span class="corner-bl"></span><span class="corner-br"></span>
+    </div>
+
+    <div class="excerpt">
+      <div class="src-label">
+        <span><span class="filename">ForceApplier.cs</span><span class="lang">FixedUpdate()</span></span>
+        <span>L · 29–36</span>
+      </div>
+<pre><code class="language-csharp">private void FixedUpdate()
+{
+    if (!isThrusting) return;
+
+    // ForceMode.Force == continuous, mass-dependent. F = m * a, so the same
+    // thrustForce produces a smaller acceleration on the heavier cube.
+    rb.AddForce(transform.forward * thrustForce, ForceMode.Force);
+}</code></pre>
+    </div>
+
+    <p class="note">
+      <span class="note-label">On Design</span>
+      The choice of <code>ForceMode.Force</code> (rather than
+      <code>Acceleration</code>) is the exhibit. <em>Force</em> is mass-dependent;
+      <em>Acceleration</em> isn't. Visitors set <em>mass = 10</em> on one cube and
+      <em>mass = 100</em> on its neighbour, hit the throttle, and watch
+      $F = m a$ become a footrace.
+    </p>
+  </section>
+
+  <!-- ═══════════════════════ EXHIBIT III — SKYDIVER ═══════════════════════ -->
+  <div class="ornament"><span class="glyph">⁂</span></div>
+  <section class="exhibit" id="skydiver">
+    <div class="placard">
+      <div class="roman">III</div>
+      <div class="head">
+        <p class="label">Exhibit Three — Damping</p>
+        <h2>The Skydiver &amp; Parachute</h2>
+        <p class="hook">A falling body asymptotes to a velocity at which gravity and drag balance. Then you pull the cord.</p>
+      </div>
+    </div>
+
+    <div class="plinth">
+      <span class="stamp">Terminal Velocity</span>
+      <div>\[ m\,g \;=\; b\,v \qquad \Longrightarrow \qquad v_{\text{term}} \;=\; \dfrac{m\,g}{b} \]</div>
+      <span class="corner-bl"></span><span class="corner-br"></span>
+    </div>
+
+    <div class="excerpt">
+      <div class="src-label">
+        <span><span class="filename">TerminalVelocityTracker.cs</span><span class="lang">FixedUpdate · DeployParachute</span></span>
+        <span>L · 23–38</span>
+      </div>
+<pre><code class="language-csharp">private void FixedUpdate()
+{
+    // .magnitude is a sqrt; fine here since we only read it once per tick
+    // and we want a human-readable scalar in the Inspector.
+    currentSpeed = rb.linearVelocity.magnitude;
+}
+
+public void DeployParachute(float newDragValue)
+{
+    // Higher damping ⇒ velocity-proportional resistance ⇒ lower v_term.
+    rb.linearDamping = newDragValue;
+}</code></pre>
+    </div>
+
+    <p class="note">
+      <span class="note-label">On Design</span>
+      Unity&nbsp;6 renamed <code>Rigidbody.drag</code> to <code>linearDamping</code> —
+      a long-overdue clarification, because aerodynamic drag and the engine's
+      linear-velocity damping are <em>not</em> the same thing. The skydiver works
+      because the latter happens to be a fine first-order model of the former.
+    </p>
+  </section>
+
+  <!-- ═══════════════════════ EXHIBIT IV — IMPULSE ═══════════════════════ -->
+  <div class="ornament"><span class="glyph">⁂</span></div>
+  <section class="exhibit" id="impulse">
+    <div class="placard">
+      <div class="roman">IV</div>
+      <div class="head">
+        <p class="label">Exhibit Four — Impulse</p>
+        <h2>The Impulse Shooter</h2>
+        <p class="hook">A first-person ray from screen centre. Hit the Jenga block on a corner and it tumbles; hit it on the face and it slides.</p>
+      </div>
+    </div>
+
+    <div class="plinth">
+      <span class="stamp">Linear &amp; Angular Response</span>
+      <div>\[ \Delta v \;=\; \dfrac{J}{m} \qquad \Delta \omega \;=\; I^{-1}\,(\mathbf{r} \times \mathbf{J}) \]</div>
+      <span class="corner-bl"></span><span class="corner-br"></span>
+    </div>
+
+    <div class="excerpt">
+      <div class="src-label">
+        <span><span class="filename">ImpulseShooter.cs</span><span class="lang">Update() · ray + impulse</span></span>
+        <span>L · 51–63</span>
+      </div>
+<pre><code class="language-csharp">Ray ray = shootCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+
+if (!Physics.Raycast(ray, out RaycastHit hit, range, hitMask,
+                     QueryTriggerInteraction.Ignore))
+    return;
+
+Rigidbody rb = hit.rigidbody;
+if (rb == null) return;
+
+// AddForceAtPosition + Impulse: instantaneous Δp = direction * impulseForce
+// applied at hit.point, which produces both linear and angular response.
+rb.AddForceAtPosition(ray.direction * impulseForce, hit.point, ForceMode.Impulse);</code></pre>
+    </div>
+
+    <p class="note">
+      <span class="note-label">On Design</span>
+      <code>AddForceAtPosition</code> — not <code>AddForce</code> — is the soul of
+      this exhibit. The same impulse applied at the centre of mass produces only
+      translation; applied at the corner, it produces <em>translation and torque</em>.
+      Hitting a Jenga block off-axis has to feel different, or there is no exhibit.
+    </p>
+  </section>
+
+  <!-- ═══════════════════════ EXHIBIT V — SPIN ═══════════════════════ -->
+  <div class="ornament"><span class="glyph">⁂</span></div>
+  <section class="exhibit" id="spin">
+    <div class="placard">
+      <div class="roman">V</div>
+      <div class="head">
+        <p class="label">Exhibit Five — Angular Impulse</p>
+        <h2>The Spin Cabinet</h2>
+        <p class="hook">One button, one vector, one instantaneous twist. The body's inertia tensor decides how fast.</p>
+      </div>
+    </div>
+
+    <div class="plinth">
+      <span class="stamp">Angular Impulse</span>
+      <div>\[ \Delta \omega \;=\; I^{-1}\,\boldsymbol{\tau}_{\text{impulse}} \]</div>
+      <span class="corner-bl"></span><span class="corner-br"></span>
+    </div>
+
+    <div class="excerpt">
+      <div class="src-label">
+        <span><span class="filename">TorqueApplier.cs</span><span class="lang">ApplyInstantSpin()</span></span>
+        <span>L · 14–30</span>
+      </div>
+<pre><code class="language-csharp">public Vector3 torqueVector = new Vector3(0f, 10f, 0f);
+
+private Rigidbody rb;
+
+private void Awake() { rb = GetComponent&lt;Rigidbody&gt;(); }
+
+public void ApplyInstantSpin()
+{
+    rb.AddTorque(torqueVector, ForceMode.Impulse);
+}</code></pre>
+    </div>
+
+    <p class="note">
+      <span class="note-label">On Design</span>
+      The default <code>torqueVector</code> of $(0, 10, 0)$ N·m·s on a 1 kg unit
+      cube gives Δω ≈ 60 rad/s — close to ten revolutions per second. A useful
+      number to know: the exhibit reads <em>too fast</em> at the default and
+      wants tuning. The cabinet is the lesson; the constant is the homework.
+    </p>
+  </section>
+
+  <!-- ═══════════════════════ EXHIBIT VI — RESET ═══════════════════════ -->
+  <div class="ornament"><span class="glyph">⁂</span></div>
+  <section class="exhibit" id="reset">
+    <div class="placard">
+      <div class="roman">VI</div>
+      <div class="head">
+        <p class="label">Exhibit Six — State</p>
+        <h2>The Reset Plinth</h2>
+        <p class="hook">Visitors break things. A button puts the museum back exactly where it started.</p>
+      </div>
+    </div>
+
+    <div class="plinth">
+      <span class="stamp">Restore Operation</span>
+      <div>\[ \mathbf{x},\,\mathbf{R},\,\mathbf{v},\,\boldsymbol{\omega} \;\longleftarrow\; \mathbf{x}_0,\;\mathbf{R}_0,\;\mathbf{0},\;\mathbf{0} \]</div>
+      <span class="corner-bl"></span><span class="corner-br"></span>
+    </div>
+
+    <div class="excerpt">
+      <div class="src-label">
+        <span><span class="filename">ExhibitResetManager.cs</span><span class="lang">struct + ResetExhibit()</span></span>
+        <span>L · 21–82</span>
+      </div>
+<pre><code class="language-csharp">private struct ExhibitSnapshot
+{
+    public Vector3    position;
+    public Quaternion rotation;
+    public bool       hasRigidbody;
+    public Rigidbody  rb;
+    public Vector3    linearVelocity;
+    public Vector3    angularVelocity;
+}
+
+public void ResetExhibit()
+{
+    foreach (var entry in snapshots)
+    {
+        Transform t = entry.Key;
+        if (t == null) continue;
+        ExhibitSnapshot snap = entry.Value;
+
+        t.SetPositionAndRotation(snap.position, snap.rotation);
+        if (!snap.hasRigidbody || snap.rb == null) continue;
+
+        snap.rb.linearVelocity  = Vector3.zero;
+        snap.rb.angularVelocity = Vector3.zero;
+        snap.rb.Sleep();
+    }
+}</code></pre>
+    </div>
+
+    <p class="note">
+      <span class="note-label">On Design</span>
+      The non-obvious line is <code>rb.Sleep()</code>. Zero a Rigidbody's velocity
+      while it's still in contact with the floor, and the next <em>FixedUpdate</em>
+      will hand it a micro-velocity from contact resolution — the body drifts a
+      few millimetres and the exhibit looks subtly broken. <em>Sleep</em> tells the
+      solver: don't touch this until something hits it.
+    </p>
+  </section>
+
+  <!-- ═══════════════════════ CODA ═══════════════════════ -->
+  <footer class="coda">
+    <div class="ornament" style="margin: 2rem 0 1.5rem;"><span class="glyph">⁂</span></div>
+    <div class="pressmark">P · M</div>
+    <p>End of Catalogue, Volume&nbsp;I.</p>
+    <p>Six exhibits. <i>Six hundred-odd lines of C#.</i> Built in 2026.</p>
+    <div class="pair">
+      <a href="https://github.com/nathanaelhub/physics-museum">Source</a>
+      <a href="https://github.com/nathanaelhub/physics-museum/blob/main/LICENSE">License · MIT</a>
+      <a href="https://github.com/nathanaelhub">@nathanaelhub</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // Apply syntax highlighting to every C# block on load.
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("pre code.language-csharp").forEach(function (el) {
+      try { hljs.highlightElement(el); } catch (e) { /* graceful no-op */ }
+    });
+  });
+</script>
+
 </body>
 </html>
