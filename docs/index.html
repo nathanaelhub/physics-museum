@@ -14,28 +14,15 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=JetBrains+Mono:ital,wght@0,400..600;1,400&display=swap"
     rel="stylesheet">
 
-  <!-- KaTeX --------------------------------------------------------------- -->
+  <!-- KaTeX (formula rendering) ------------------------------------------- -->
   <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
-        integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+"
-        crossorigin="anonymous">
-  <script defer
-          src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
-          integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg"
-          crossorigin="anonymous"></script>
-  <script defer
-          src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-          integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk"
-          crossorigin="anonymous"
-          onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\\\[',right:'\\\\]',display:true},{left:'\\\\(',right:'\\\\)',display:false}],throwOnError:false,strict:'ignore'})"></script>
+        href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
-  <!-- highlight.js (C# language only, custom theme below) ----------------- -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"
-          integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9pnhu6uVVI4l+8EGGlFCill5xG1iC8RWcjAEEdusOdwL+jM5SqmCQv1Q=="
-          crossorigin="anonymous"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"
-          integrity="sha512-jbi9eyuVQ2zKMHA42mbktiHnZ8eXTzj0OMHJ/sN/Vss8VL/I/8phxsCk2y+5/q8oA1cMlpJ47C4XUEZ7vJYjGw=="
-          crossorigin="anonymous"></script>
+  <!-- highlight.js (C# syntax) -------------------------------------------- -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
 
   <style>
     /* ─────────────────────────────────────────────────────────────────────
@@ -516,17 +503,31 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.15rem 0.9rem;
       pointer-events: none;
       z-index: 2;
       font-variation-settings: "opsz" 11, "wght" 500;
       font-feature-settings: "smcp" 1, "c2sc" 1, "lnum" 1, "tnum" 1;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.18em;
       text-transform: lowercase;
       font-size: 0.66rem;
       color: var(--ink-mute);
     }
     .demo .stamp-row .specimen { color: var(--oxblood); }
-    .demo .stamp-row .badge { color: var(--ink-mute); }
+    .demo .stamp-row .badge    {
+      color: var(--ink-mute);
+      font-family: var(--mono);
+      font-feature-settings: "tnum" 1, "zero" 1;
+      letter-spacing: 0;
+      text-transform: none;
+      font-size: 0.7rem;
+    }
+    /* On very narrow screens the badge moves below the specimen label. */
+    @media (max-width: 28rem) {
+      .demo .stamp-row { font-size: 0.6rem; gap: 0.05rem 0.6rem; }
+      .demo .stamp-row .badge { font-size: 0.62rem; }
+    }
 
     .demo .hint {
       position: absolute;
@@ -764,20 +765,24 @@
     }
 
     /* ── Subtle entrance animation ────────────────────────────────────── */
+    /* `animation-fill-mode: backwards` means the element takes the `from`
+       state only DURING the delay — without an animation tick, default
+       state (opacity 1) is what shows. So if RAF never fires (some headless
+       contexts, very old browsers, broken extensions), content is still
+       visible. The animation is pure enhancement.                        */
     @media (prefers-reduced-motion: no-preference) {
       .masthead h1, .masthead .subtitle, .meta, .intro, .index, .exhibit {
-        opacity: 0;
-        transform: translateY(8px);
-        animation: rise 0.7s cubic-bezier(.2,.6,.2,1) forwards;
+        animation: rise 0.6s cubic-bezier(.2,.6,.2,1) backwards;
       }
-      .masthead h1      { animation-delay: 0.05s; }
-      .masthead .subtitle { animation-delay: 0.18s; }
-      .meta             { animation-delay: 0.3s; }
-      .intro            { animation-delay: 0.4s; }
-      .index            { animation-delay: 0.5s; }
-      .exhibit          { animation-delay: 0.6s; }
+      .masthead h1       { animation-delay: 0.05s; }
+      .masthead .subtitle { animation-delay: 0.15s; }
+      .meta              { animation-delay: 0.22s; }
+      .intro             { animation-delay: 0.30s; }
+      .index             { animation-delay: 0.38s; }
+      .exhibit           { animation-delay: 0.45s; }
       @keyframes rise {
-        to { opacity: 1; transform: translateY(0); }
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: translateY(0); }
       }
     }
   </style>
@@ -846,15 +851,16 @@
       <div class="case">
         <div class="stamp-row">
           <span class="specimen">Specimen No. 01</span>
-          <span class="badge">a = (0, &minus;9.81) · v<sub>i</sub> = (5, 8)</span>
+          <span class="badge" data-readout="vi">v_i = (5.00, 8.00)</span>
         </div>
         <canvas></canvas>
-        <span class="hint">press launch to fire</span>
+        <span class="hint">press launch — each shot uses a fresh v_i</span>
       </div>
       <div class="demo-controls">
         <button class="btn" data-action="launch">Launch</button>
         <span class="readout">t <span class="v" data-readout="t">0.00</span> s</span>
         <span class="readout">|v| <span class="v" data-readout="v">0.00</span> m/s</span>
+        <span class="readout">range <span class="v" data-readout="range">—</span> m</span>
       </div>
     </div>
 
@@ -1316,14 +1322,28 @@ public void ResetExhibit()
     const aspect = 2.4;
     let view, ctx, W, H;
 
-    const initial = {
-      v:   { x: 5,  y: 8 },
-      a:   { x: 0,  y: -9.81 },
-      x0:  1.0,
-      y0:  0.4,
-    };
+    /* Fixed acceleration (gravity). v_i and x_0 are re-rolled on each
+       Launch so the exhibit doesn't repeat itself — each press is a new
+       experiment, the equation stays the same.                          */
+    const a = { x: 0, y: -9.81 };
+    let initial;     /* { v:{x,y}, x0, y0 } — re-rolled on launch */
     let state;
     let trail;
+    let landedX = null;
+
+    function rand(lo, hi) { return lo + Math.random() * (hi - lo); }
+
+    function rollInitial() {
+      initial = {
+        v:  { x: rand(3.5, 6.8), y: rand(6.0, 9.6) },
+        x0: rand(0.5, 1.6),
+        y0: 0.4,
+      };
+      /* update the badge so the visitor sees what they fired */
+      const vi = root.querySelector('[data-readout="vi"]');
+      if (vi) vi.textContent =
+        `v_i = (${initial.v.x.toFixed(2)}, ${initial.v.y.toFixed(2)})`;
+    }
 
     function recompute() {
       const r = fitCanvas(canvas, aspect);
@@ -1332,31 +1352,45 @@ public void ResetExhibit()
     }
 
     function reset() {
+      rollInitial();
       state = { t: 0, launched: false, x: initial.x0, y: initial.y0, vx: 0, vy: 0 };
       trail = [];
+      landedX = null;
       hint.classList.remove("is-hidden");
+      setReadout(root, "range", "—");
     }
 
     function launch() {
+      rollInitial();
       state = {
         t: 0, launched: true,
         x: initial.x0, y: initial.y0,
         vx: initial.v.x, vy: initial.v.y,
       };
       trail = [{ x: state.x, y: state.y }];
+      landedX = null;
       hint.classList.add("is-hidden");
     }
 
     function step(dt) {
       if (!state.launched) return;
+      const prevY = state.y;
       state.t += dt;
       /* x_f = ½ a t² + v_i t + x_i (each component) */
-      state.x = 0.5 * initial.a.x * state.t * state.t + initial.v.x * state.t + initial.x0;
-      state.y = 0.5 * initial.a.y * state.t * state.t + initial.v.y * state.t + initial.y0;
-      state.vx = initial.v.x + initial.a.x * state.t;
-      state.vy = initial.v.y + initial.a.y * state.t;
+      state.x = 0.5 * a.x * state.t * state.t + initial.v.x * state.t + initial.x0;
+      state.y = 0.5 * a.y * state.t * state.t + initial.v.y * state.t + initial.y0;
+      state.vx = initial.v.x + a.x * state.t;
+      state.vy = initial.v.y + a.y * state.t;
       trail.push({ x: state.x, y: state.y });
       if (trail.length > 240) trail.shift();
+      /* Detect ground crossing — linear-interpolate to find the exact x. */
+      if (landedX === null && prevY > 0 && state.y <= 0) {
+        const u = prevY / (prevY - state.y);     /* 0..1 fraction toward this step */
+        const trailLen = trail.length;
+        const prev = trail[trailLen - 2] || trail[trailLen - 1];
+        landedX = prev.x + u * (state.x - prev.x);
+        setReadout(root, "range", landedX.toFixed(2));
+      }
       /* When it leaves the screen below the ground, hold pose until reset. */
       if (state.y < -0.5) state.launched = false;
     }
@@ -2058,7 +2092,26 @@ public void ResetExhibit()
      resize handling.
      ═══════════════════════════════════════════════════════════════════ */
   document.addEventListener("DOMContentLoaded", () => {
-    /* C# highlight first */
+    /* Render formulas. KaTeX's auto-render delimiters at runtime must be
+       the 2-character strings "\[" and "\]", which match the body source.
+       Doing this in JS (not in an HTML onload attribute) keeps escaping
+       readable: `"\\["` in JS source → the runtime string `\[`.        */
+    if (typeof renderMathInElement === "function") {
+      try {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "$",   right: "$",  display: false },
+            { left: "\\(", right: "\\)", display: false },
+          ],
+          throwOnError: false,
+          strict: "ignore",
+        });
+      } catch (e) { /* swallow — formulas degrade to plain LaTeX source */ }
+    }
+
+    /* C# syntax highlighting */
     document.querySelectorAll("pre code.language-csharp").forEach(el => {
       try { hljs.highlightElement(el); } catch (e) { /* no-op */ }
     });
