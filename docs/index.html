@@ -471,6 +471,228 @@
     .hljs-name             { color: var(--ink); }
     .hljs-punctuation      { color: var(--ink-mute); }
 
+    /* ── Demo apparatus ───────────────────────────────────────────────── */
+    .demo {
+      margin: 0 0 2rem;
+      padding: 0;
+    }
+    .demo .case {
+      position: relative;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow:
+        inset 0 0 0 4px var(--paper),
+        inset 0 0 0 5px var(--rule-soft),
+        0 1px 2px rgba(60,42,18,0.06);
+      overflow: hidden;
+    }
+    .demo .case::before {
+      /* faint inner shadow at the top — gives the canvas a "framed under glass" feel */
+      content: "";
+      position: absolute;
+      inset: 5px 5px auto 5px;
+      height: 16px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(60,42,18,0.10), transparent);
+      z-index: 1;
+    }
+    .demo canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: manipulation;
+    }
+    .demo.demo-tall canvas { /* skydiver wants a tall aspect */
+      max-width: 18rem;
+      margin: 0 auto;
+    }
+    .demo.demo-tall .case { max-width: 18rem; margin: 0 auto; }
+
+    .demo .stamp-row {
+      position: absolute;
+      top: 0.55rem;
+      left: 0.85rem;
+      right: 0.85rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 2;
+      font-variation-settings: "opsz" 11, "wght" 500;
+      font-feature-settings: "smcp" 1, "c2sc" 1, "lnum" 1, "tnum" 1;
+      letter-spacing: 0.22em;
+      text-transform: lowercase;
+      font-size: 0.66rem;
+      color: var(--ink-mute);
+    }
+    .demo .stamp-row .specimen { color: var(--oxblood); }
+    .demo .stamp-row .badge { color: var(--ink-mute); }
+
+    .demo .hint {
+      position: absolute;
+      left: 50%;
+      bottom: 0.7rem;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 2;
+      font-style: italic;
+      font-variation-settings: "opsz" 16, "wght" 380;
+      font-size: 0.78rem;
+      color: var(--ink-mute);
+      background: rgba(239,231,214,0.65);
+      padding: 0.1em 0.6em;
+      border-radius: 999px;
+      transition: opacity .4s ease;
+    }
+    .demo .hint.is-hidden { opacity: 0; }
+
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem 1.4rem;
+      margin-top: 1rem;
+      padding: 0 0.2rem;
+    }
+
+    /* Museum brass button. Lozenge-shaped, paper-deep base, small-caps face. */
+    .btn {
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55em;
+      padding: 0.55rem 1.1rem;
+      background:
+        linear-gradient(180deg, var(--paper-light) 0%, var(--paper-deep) 100%);
+      color: var(--ink);
+      font-family: var(--body);
+      font-variation-settings: "opsz" 12, "wght" 600;
+      font-feature-settings: "smcp" 1, "c2sc" 1, "lnum" 1;
+      letter-spacing: 0.22em;
+      text-transform: lowercase;
+      font-size: 0.78rem;
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      box-shadow:
+        inset 0 1px 0 rgba(255,250,240,0.6),
+        inset 0 -1px 0 rgba(60,42,18,0.05),
+        0 1px 1.5px rgba(60,42,18,0.08);
+      transition: background .15s ease, color .15s ease, border-color .15s ease,
+                  transform .08s ease, box-shadow .15s ease;
+    }
+    .btn::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--oxblood);
+      box-shadow: 0 0 0 1.5px var(--paper) inset;
+      transform: translateY(-1px);
+    }
+    .btn:hover {
+      color: var(--oxblood);
+      border-color: var(--oxblood);
+      background: linear-gradient(180deg, var(--paper-light) 0%, #ead8b6 100%);
+    }
+    .btn:active { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(60,42,18,0.10); }
+    .btn:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 2px; }
+    .btn.is-armed::before {
+      background: var(--moss);
+      animation: pulse-armed 1.4s ease-in-out infinite;
+    }
+    .btn.is-disabled,
+    .btn:disabled {
+      pointer-events: none;
+      opacity: 0.55;
+      filter: saturate(0.6);
+    }
+    @keyframes pulse-armed {
+      0%,100% { box-shadow: 0 0 0 1.5px var(--paper) inset, 0 0 0 0 rgba(74,93,51,0.4); }
+      50%     { box-shadow: 0 0 0 1.5px var(--paper) inset, 0 0 0 5px rgba(74,93,51,0); }
+    }
+
+    /* Master Reset Plinth button — bigger, more imposing. */
+    .btn-master {
+      padding: 0.8rem 1.6rem;
+      font-size: 0.85rem;
+      border-color: var(--oxblood);
+      color: var(--oxblood);
+      background: linear-gradient(180deg, var(--paper-light) 0%, var(--paper-deep) 100%);
+    }
+    .btn-master::before { background: var(--oxblood); }
+    .btn-master:hover {
+      background: var(--oxblood);
+      color: var(--paper);
+      border-color: var(--oxblood-deep);
+    }
+    .btn-master:hover::before { background: var(--paper); }
+
+    /* Engraved-brass readout */
+    .readout {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.5em;
+      font-variation-settings: "opsz" 11, "wght" 500;
+      font-feature-settings: "smcp" 1, "c2sc" 1, "lnum" 1;
+      letter-spacing: 0.24em;
+      text-transform: lowercase;
+      font-size: 0.72rem;
+      color: var(--ink-mute);
+    }
+    .readout .v {
+      font-family: var(--mono);
+      font-variation-settings: normal;
+      font-feature-settings: "tnum" 1, "zero" 1;
+      letter-spacing: 0;
+      text-transform: none;
+      font-size: 0.92rem;
+      color: var(--ink);
+      min-width: 2.6em;
+      text-align: right;
+    }
+    .readout .v.is-pulse { color: var(--oxblood); }
+    .readout sub { font-size: 0.65em; vertical-align: baseline; padding-left: 0.06em; }
+
+    /* Master Reset row centre-aligned */
+    .demo-controls.is-master {
+      justify-content: center;
+      padding: 0.5rem 0;
+    }
+    .demo .telemetry {
+      position: absolute;
+      right: 0.85rem;
+      bottom: 0.7rem;
+      z-index: 2;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.05rem;
+      pointer-events: none;
+      font-family: var(--mono);
+      font-feature-settings: "tnum" 1;
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      background: rgba(239,231,214,0.6);
+      padding: 0.2rem 0.55rem;
+      border: 1px solid var(--rule-soft);
+      border-radius: 4px;
+      line-height: 1.35;
+    }
+    .demo .telemetry b {
+      font-family: var(--body);
+      font-feature-settings: "smcp" 1, "c2sc" 1;
+      letter-spacing: 0.16em;
+      text-transform: lowercase;
+      font-variation-settings: "opsz" 11, "wght" 500;
+      font-weight: 500;
+      color: var(--ink-mute);
+      font-size: 0.62rem;
+      margin-right: 0.45em;
+    }
+
     /* ── Design note ──────────────────────────────────────────────────── */
     .note {
       margin: 1.5rem 0 0;
@@ -620,6 +842,22 @@
       <span class="corner-bl"></span><span class="corner-br"></span>
     </div>
 
+    <div class="demo" data-demo="catapult">
+      <div class="case">
+        <div class="stamp-row">
+          <span class="specimen">Specimen No. 01</span>
+          <span class="badge">a = (0, &minus;9.81) · v<sub>i</sub> = (5, 8)</span>
+        </div>
+        <canvas></canvas>
+        <span class="hint">press launch to fire</span>
+      </div>
+      <div class="demo-controls">
+        <button class="btn" data-action="launch">Launch</button>
+        <span class="readout">t <span class="v" data-readout="t">0.00</span> s</span>
+        <span class="readout">|v| <span class="v" data-readout="v">0.00</span> m/s</span>
+      </div>
+    </div>
+
     <div class="excerpt">
       <div class="src-label">
         <span><span class="filename">KinematicProjectile.cs</span><span class="lang">Update()</span></span>
@@ -668,6 +906,22 @@
       <span class="corner-bl"></span><span class="corner-br"></span>
     </div>
 
+    <div class="demo" data-demo="dragrace">
+      <div class="case">
+        <div class="stamp-row">
+          <span class="specimen">Specimen No. 02</span>
+          <span class="badge">F = 80 N · m = (10, 100)</span>
+        </div>
+        <canvas></canvas>
+        <span class="hint">press throttle</span>
+      </div>
+      <div class="demo-controls">
+        <button class="btn" data-action="throttle">Throttle</button>
+        <span class="readout">v<sub>10</sub> <span class="v" data-readout="v1">0.00</span> m/s</span>
+        <span class="readout">v<sub>100</sub> <span class="v" data-readout="v2">0.00</span> m/s</span>
+      </div>
+    </div>
+
     <div class="excerpt">
       <div class="src-label">
         <span><span class="filename">ForceApplier.cs</span><span class="lang">FixedUpdate()</span></span>
@@ -709,6 +963,21 @@
       <span class="stamp">Terminal Velocity</span>
       <div>\[ m\,g \;=\; b\,v \qquad \Longrightarrow \qquad v_{\text{term}} \;=\; \dfrac{m\,g}{b} \]</div>
       <span class="corner-bl"></span><span class="corner-br"></span>
+    </div>
+
+    <div class="demo demo-tall" data-demo="skydiver">
+      <div class="case">
+        <div class="stamp-row">
+          <span class="specimen">Specimen No. 03</span>
+          <span class="badge">b: 0.2 → 1.5</span>
+        </div>
+        <canvas></canvas>
+      </div>
+      <div class="demo-controls">
+        <button class="btn" data-action="deploy">Deploy Parachute</button>
+        <span class="readout">|v| <span class="v" data-readout="v">0.00</span> m/s</span>
+        <span class="readout">v<sub>term</sub> <span class="v" data-readout="vterm">49.05</span> m/s</span>
+      </div>
     </div>
 
     <div class="excerpt">
@@ -757,6 +1026,24 @@ public void DeployParachute(float newDragValue)
       <span class="corner-bl"></span><span class="corner-br"></span>
     </div>
 
+    <div class="demo" data-demo="impulse">
+      <div class="case">
+        <div class="stamp-row">
+          <span class="specimen">Specimen No. 04</span>
+          <span class="badge">J = 6 N·s · m = 1 kg</span>
+        </div>
+        <canvas></canvas>
+        <span class="hint">click any block to fire an impulse at that point</span>
+        <div class="telemetry">
+          <span><b>hits</b><span data-readout="hits">0</span></span>
+        </div>
+      </div>
+      <div class="demo-controls">
+        <button class="btn" data-action="reset">Stand Back Up</button>
+        <span class="readout">last r&times;J <span class="v" data-readout="torque">+0.00</span> N·m·s</span>
+      </div>
+    </div>
+
     <div class="excerpt">
       <div class="src-label">
         <span><span class="filename">ImpulseShooter.cs</span><span class="lang">Update() · ray + impulse</span></span>
@@ -803,6 +1090,21 @@ rb.AddForceAtPosition(ray.direction * impulseForce, hit.point, ForceMode.Impulse
       <span class="corner-bl"></span><span class="corner-br"></span>
     </div>
 
+    <div class="demo demo-tall" data-demo="spin">
+      <div class="case">
+        <div class="stamp-row">
+          <span class="specimen">Specimen No. 05</span>
+          <span class="badge">τ = 3 N·m·s · I = ⅙</span>
+        </div>
+        <canvas></canvas>
+      </div>
+      <div class="demo-controls">
+        <button class="btn" data-action="spin">Apply Spin</button>
+        <span class="readout">ω <span class="v" data-readout="omega">0.00</span> rad/s</span>
+        <span class="readout">θ <span class="v" data-readout="theta">0.00</span> rev</span>
+      </div>
+    </div>
+
     <div class="excerpt">
       <div class="src-label">
         <span><span class="filename">TorqueApplier.cs</span><span class="lang">ApplyInstantSpin()</span></span>
@@ -845,6 +1147,12 @@ public void ApplyInstantSpin()
       <span class="stamp">Restore Operation</span>
       <div>\[ \mathbf{x},\,\mathbf{R},\,\mathbf{v},\,\boldsymbol{\omega} \;\longleftarrow\; \mathbf{x}_0,\;\mathbf{R}_0,\;\mathbf{0},\;\mathbf{0} \]</div>
       <span class="corner-bl"></span><span class="corner-br"></span>
+    </div>
+
+    <div class="demo" data-demo="reset">
+      <div class="demo-controls is-master">
+        <button class="btn btn-master" data-action="reset-all">Reset Every Exhibit</button>
+      </div>
     </div>
 
     <div class="excerpt">
@@ -906,12 +1214,919 @@ public void ResetExhibit()
 </div>
 
 <script>
-  // Apply syntax highlighting to every C# block on load.
-  document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll("pre code.language-csharp").forEach(function (el) {
-      try { hljs.highlightElement(el); } catch (e) { /* graceful no-op */ }
+/* ═══════════════════════════════════════════════════════════════════════
+   PHYSICS MUSEUM — Interactive Demos
+   Each exhibit's formula, ported to plain JS + canvas. No libraries.
+   The math lives next to the C# excerpt above it, in close to identical
+   form, so visitors can read the equation and see it animate.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+(() => {
+  "use strict";
+
+  /* ── Shared palette (mirrors the CSS custom properties) ─────────────── */
+  const COLOR = {
+    paper:       "#efe7d6",
+    paperDeep:   "#e6dcc6",
+    ink:         "#1a1611",
+    inkSoft:     "#3b342a",
+    inkMute:     "#6f6452",
+    oxblood:     "#7a2823",
+    oxbloodDeep: "#5a1814",
+    inkblue:     "#28425e",
+    gold:        "#8a6c34",
+    moss:        "#4a5d33",
+    burnt:       "#a25f24",
+    rule:        "#c4b89c",
+    ruleSoft:    "#d6cdb4",
+  };
+
+  /* ── HiDPI canvas helper. Re-runs on resize. ────────────────────────── */
+  function fitCanvas(canvas, aspect) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const rect = canvas.getBoundingClientRect();
+    const cssW = rect.width || canvas.clientWidth || 480;
+    const cssH = cssW / aspect;
+    canvas.style.height = cssH + "px";
+    canvas.width  = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);   /* reset + scale */
+    return { ctx, w: cssW, h: cssH };
+  }
+
+  /* ── World→canvas projection (Y-up world, Y-down canvas) ────────────── */
+  function makeViewport(w, h, worldLeft, worldBottom, mPerPx) {
+    return {
+      w, h,
+      mPerPx,
+      pxPerM: 1 / mPerPx,
+      x0: worldLeft,
+      y0: worldBottom,
+      px: (wx) => (wx - worldLeft) / mPerPx,
+      py: (wy) => h - (wy - worldBottom) / mPerPx,
+      m:  (px) => px * mPerPx,                    /* px length → world length */
+    };
+  }
+
+  /* ── Pencil stroke (slight ink-pen feel for static elements) ─────────── */
+  function strokePath(ctx, color, w, dashed) {
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.setLineDash(dashed || []);
+  }
+
+  /* ── A tiny dotted graph paper, faint, in oxblood-on-cream ───────────── */
+  function drawGrid(ctx, w, h, spacing) {
+    ctx.save();
+    ctx.fillStyle = "rgba(122,40,35,0.10)";
+    for (let x = spacing/2; x < w; x += spacing) {
+      for (let y = spacing/2; y < h; y += spacing) {
+        ctx.fillRect(x - 0.5, y - 0.5, 1, 1);
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ── Number formatter for readouts (always sign, fixed width) ────────── */
+  function num(v, digits = 2, withSign = false) {
+    if (!isFinite(v)) v = 0;
+    const s = v.toFixed(digits);
+    return (withSign && v >= 0 ? "+" + s : s);
+  }
+
+  /* ── Set readout helper ─────────────────────────────────────────────── */
+  function setReadout(root, key, value, pulse) {
+    const el = root.querySelector(`[data-readout="${key}"]`);
+    if (!el) return;
+    if (el.textContent !== value) el.textContent = value;
+    if (pulse !== undefined) el.classList.toggle("is-pulse", !!pulse);
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     EXHIBIT I — KINEMATIC CATAPULT
+     x_f = ½ a t² + v_i t + x_i, evaluated each frame. transform.position
+     in C# = ball position here.
+     ═══════════════════════════════════════════════════════════════════ */
+  function CatapultDemo(root) {
+    const canvas = root.querySelector("canvas");
+    const hint   = root.querySelector(".hint");
+    const aspect = 2.4;
+    let view, ctx, W, H;
+
+    const initial = {
+      v:   { x: 5,  y: 8 },
+      a:   { x: 0,  y: -9.81 },
+      x0:  1.0,
+      y0:  0.4,
+    };
+    let state;
+    let trail;
+
+    function recompute() {
+      const r = fitCanvas(canvas, aspect);
+      ctx = r.ctx; W = r.w; H = r.h;
+      view = makeViewport(W, H, 0, 0, 12 / W);   /* ~12m wide world */
+    }
+
+    function reset() {
+      state = { t: 0, launched: false, x: initial.x0, y: initial.y0, vx: 0, vy: 0 };
+      trail = [];
+      hint.classList.remove("is-hidden");
+    }
+
+    function launch() {
+      state = {
+        t: 0, launched: true,
+        x: initial.x0, y: initial.y0,
+        vx: initial.v.x, vy: initial.v.y,
+      };
+      trail = [{ x: state.x, y: state.y }];
+      hint.classList.add("is-hidden");
+    }
+
+    function step(dt) {
+      if (!state.launched) return;
+      state.t += dt;
+      /* x_f = ½ a t² + v_i t + x_i (each component) */
+      state.x = 0.5 * initial.a.x * state.t * state.t + initial.v.x * state.t + initial.x0;
+      state.y = 0.5 * initial.a.y * state.t * state.t + initial.v.y * state.t + initial.y0;
+      state.vx = initial.v.x + initial.a.x * state.t;
+      state.vy = initial.v.y + initial.a.y * state.t;
+      trail.push({ x: state.x, y: state.y });
+      if (trail.length > 240) trail.shift();
+      /* When it leaves the screen below the ground, hold pose until reset. */
+      if (state.y < -0.5) state.launched = false;
+    }
+
+    function draw() {
+      ctx.fillStyle = COLOR.paper;
+      ctx.fillRect(0, 0, W, H);
+      drawGrid(ctx, W, H, 22);
+
+      /* ground line */
+      const gy = view.py(0);
+      strokePath(ctx, COLOR.ink, 1.4);
+      ctx.beginPath();
+      ctx.moveTo(view.px(0), gy);
+      ctx.lineTo(view.px(12), gy);
+      ctx.stroke();
+      /* ground hatching */
+      strokePath(ctx, COLOR.inkMute, 1);
+      ctx.beginPath();
+      for (let x = view.px(0) + 4; x < view.px(12); x += 14) {
+        ctx.moveTo(x, gy + 1);
+        ctx.lineTo(x - 8, gy + 9);
+      }
+      ctx.stroke();
+
+      /* trail — past positions in oxblood, fading */
+      if (trail && trail.length > 1) {
+        ctx.lineCap = "round";
+        ctx.lineWidth = 1.8;
+        for (let i = 1; i < trail.length; i++) {
+          const a = i / trail.length;
+          ctx.strokeStyle = `rgba(122,40,35,${0.10 + 0.45 * a})`;
+          ctx.beginPath();
+          ctx.moveTo(view.px(trail[i-1].x), view.py(trail[i-1].y));
+          ctx.lineTo(view.px(trail[i  ].x), view.py(trail[i  ].y));
+          ctx.stroke();
+        }
+      }
+
+      /* launch arrow when idle */
+      if (!state.launched) {
+        const px = view.px(state.x), py = view.py(state.y);
+        const a = Math.atan2(-initial.v.y, initial.v.x);
+        const len = 38;
+        strokePath(ctx, COLOR.inkblue, 1.6, [3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + Math.cos(a) * len, py + Math.sin(a) * len);
+        ctx.stroke();
+        /* arrowhead */
+        ctx.setLineDash([]);
+        ctx.fillStyle = COLOR.inkblue;
+        ctx.beginPath();
+        const hx = px + Math.cos(a) * len, hy = py + Math.sin(a) * len;
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(hx - Math.cos(a-0.4)*7, hy - Math.sin(a-0.4)*7);
+        ctx.lineTo(hx - Math.cos(a+0.4)*7, hy - Math.sin(a+0.4)*7);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      /* ball */
+      const bx = view.px(state.x), by = view.py(Math.max(state.y, 0));
+      ctx.fillStyle = COLOR.oxblood;
+      ctx.beginPath();
+      ctx.arc(bx, by, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = COLOR.oxbloodDeep;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      /* highlight dot */
+      ctx.fillStyle = "rgba(255,250,240,0.6)";
+      ctx.beginPath();
+      ctx.arc(bx - 2, by - 2, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      /* readouts */
+      const speed = Math.hypot(state.vx, state.vy);
+      setReadout(root, "t", num(state.t));
+      setReadout(root, "v", num(state.launched ? speed : 0), state.launched);
+    }
+
+    root.querySelector('[data-action="launch"]').addEventListener("click", launch);
+    recompute();
+    reset();
+    return { step, draw, reset, recompute };
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     EXHIBIT II — DRAG RACE
+     Two blocks. Same thrust F. Different mass. a = F / m.
+     ═══════════════════════════════════════════════════════════════════ */
+  function DragRaceDemo(root) {
+    const canvas = root.querySelector("canvas");
+    const hint   = root.querySelector(".hint");
+    const aspect = 2.6;
+    let view, ctx, W, H;
+
+    const F = 80;
+    const LANE_LEN = 12;
+    const racers = [
+      { mass: 10,  color: COLOR.oxblood, label: "10 kg",  laneY: 1.4 },
+      { mass: 100, color: COLOR.inkblue, label: "100 kg", laneY: 0.6 },
+    ];
+    let state;
+
+    function recompute() {
+      const r = fitCanvas(canvas, aspect);
+      ctx = r.ctx; W = r.w; H = r.h;
+      view = makeViewport(W, H, 0, 0, LANE_LEN / W);
+    }
+
+    function reset() {
+      state = {
+        throttle: false,
+        racers: racers.map(r => ({ x: 0.5, v: 0, finished: false, finishTime: null, ...r })),
+        clock: 0,
+      };
+      hint.classList.remove("is-hidden");
+    }
+
+    function step(dt) {
+      if (state.throttle) {
+        state.clock += dt;
+        for (const r of state.racers) {
+          if (r.finished) continue;
+          const a = F / r.mass;   /* a = F / m */
+          r.v += a * dt;
+          r.x += r.v * dt;
+          if (r.x >= LANE_LEN - 0.6) {
+            r.x = LANE_LEN - 0.6;
+            r.finished = true;
+            r.finishTime = state.clock;
+            r.v = 0;
+          }
+        }
+      }
+    }
+
+    function draw() {
+      ctx.fillStyle = COLOR.paper;
+      ctx.fillRect(0, 0, W, H);
+      drawGrid(ctx, W, H, 24);
+
+      /* lane lines */
+      strokePath(ctx, COLOR.ink, 1.2);
+      ctx.beginPath();
+      ctx.moveTo(view.px(0), view.py(0));
+      ctx.lineTo(view.px(LANE_LEN), view.py(0));
+      ctx.moveTo(view.px(0), view.py(2));
+      ctx.lineTo(view.px(LANE_LEN), view.py(2));
+      ctx.stroke();
+
+      /* start + finish */
+      strokePath(ctx, COLOR.oxblood, 1.4, [4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(view.px(0.4), view.py(0));
+      ctx.lineTo(view.px(0.4), view.py(2));
+      ctx.moveTo(view.px(LANE_LEN - 0.3), view.py(0));
+      ctx.lineTo(view.px(LANE_LEN - 0.3), view.py(2));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      /* cubes */
+      const cubePx = 28;
+      for (const r of state.racers) {
+        const cx = view.px(r.x);
+        const cy = view.py(r.laneY);
+        ctx.fillStyle = r.color;
+        ctx.strokeStyle = COLOR.oxbloodDeep;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(cx - cubePx/2, cy - cubePx/2, cubePx, cubePx);
+        ctx.strokeRect(cx - cubePx/2 + 0.5, cy - cubePx/2 + 0.5, cubePx - 1, cubePx - 1);
+        /* highlight band */
+        ctx.fillStyle = "rgba(255,250,240,0.18)";
+        ctx.fillRect(cx - cubePx/2 + 2, cy - cubePx/2 + 2, cubePx - 4, 5);
+        /* mass label */
+        ctx.fillStyle = COLOR.paper;
+        ctx.font = "600 10px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(r.label, cx, cy + 1);
+      }
+
+      /* live thrust arrow if running */
+      if (state.throttle) {
+        for (const r of state.racers) {
+          if (r.finished) continue;
+          const cx = view.px(r.x), cy = view.py(r.laneY);
+          strokePath(ctx, COLOR.moss, 1.6);
+          ctx.beginPath();
+          ctx.moveTo(cx - cubePx/2 - 2, cy);
+          ctx.lineTo(cx - cubePx/2 - 18, cy);
+          ctx.stroke();
+          /* arrowhead pointing right (thrust direction) */
+          ctx.fillStyle = COLOR.moss;
+          ctx.beginPath();
+          ctx.moveTo(cx - cubePx/2 - 2, cy);
+          ctx.lineTo(cx - cubePx/2 - 8, cy - 4);
+          ctx.lineTo(cx - cubePx/2 - 8, cy + 4);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      /* readouts */
+      setReadout(root, "v1", num(state.racers[0].v));
+      setReadout(root, "v2", num(state.racers[1].v));
+    }
+
+    root.querySelector('[data-action="throttle"]').addEventListener("click", (e) => {
+      state.throttle = !state.throttle;
+      e.currentTarget.classList.toggle("is-armed", state.throttle);
+      hint.classList.add("is-hidden");
     });
+    recompute();
+    reset();
+    return { step, draw, reset, recompute };
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     EXHIBIT III — SKYDIVER / TERMINAL VELOCITY
+     dv/dt = g - b*v  (downward positive). v_term = g / b.
+     ═══════════════════════════════════════════════════════════════════ */
+  function SkydiverDemo(root) {
+    const canvas = root.querySelector("canvas");
+    const aspect = 0.75;
+    let view, ctx, W, H;
+
+    const g = 9.81;
+    let state;
+
+    function recompute() {
+      const r = fitCanvas(canvas, aspect);
+      ctx = r.ctx; W = r.w; H = r.h;
+      view = makeViewport(W, H, 0, 0, 60 / H);   /* 60m tall world */
+    }
+
+    function reset() {
+      state = {
+        y: 55, v: 0,
+        b: 0.2,
+        deployed: false,
+        deployedAt: 0,
+        chuteOpen: 0,
+      };
+      const btn = root.querySelector('[data-action="deploy"]');
+      btn.classList.remove("is-disabled");
+      btn.classList.remove("is-armed");
+    }
+
+    function step(dt) {
+      /* dv/dt = g - b*v (downward positive). Semi-implicit Euler. */
+      state.v += (g - state.b * state.v) * dt;
+      state.y -= state.v * dt;
+      if (state.y < 2) { state.y = 55; }          /* loop continuously */
+      if (state.deployed && state.chuteOpen < 1) {
+        state.chuteOpen = Math.min(1, state.chuteOpen + dt * 2.5);
+      }
+    }
+
+    function draw() {
+      /* atmospheric gradient — sky to ground */
+      const g1 = ctx.createLinearGradient(0, 0, 0, H);
+      g1.addColorStop(0, COLOR.paperDeep);
+      g1.addColorStop(0.7, COLOR.paper);
+      g1.addColorStop(1, "#dccfb0");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, W, H);
+
+      /* altitude rule */
+      strokePath(ctx, COLOR.ruleSoft, 1);
+      ctx.beginPath();
+      for (let h = 0; h <= 60; h += 10) {
+        const y = view.py(h);
+        ctx.moveTo(8, y);  ctx.lineTo(16, y);
+      }
+      ctx.stroke();
+      ctx.font = "9px 'JetBrains Mono', monospace";
+      ctx.fillStyle = COLOR.inkMute;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      for (let h = 0; h <= 60; h += 20) ctx.fillText(h + "m", 20, view.py(h));
+
+      /* ground */
+      strokePath(ctx, COLOR.ink, 1.4);
+      ctx.beginPath();
+      ctx.moveTo(0, view.py(0));
+      ctx.lineTo(W, view.py(0));
+      ctx.stroke();
+
+      /* terminal velocity dashed marker on the right edge — current v_term in world units mapped to a horizontal line is meaningless;
+         instead, draw a small bar chart on the right showing |v| / v_term ratio */
+      const vTerm = g / state.b;
+      const ratio = Math.min(1, state.v / vTerm);
+      const barX = W - 22, barY0 = view.py(8), barY1 = view.py(50);
+      ctx.strokeStyle = COLOR.ruleSoft;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(barX, barY1, 8, barY0 - barY1);
+      ctx.fillStyle = COLOR.oxblood;
+      const filled = (barY0 - barY1) * ratio;
+      ctx.fillRect(barX, barY0 - filled, 8, filled);
+      /* v_term tick at top */
+      ctx.font = "600 9px 'JetBrains Mono', monospace";
+      ctx.fillStyle = COLOR.inkMute;
+      ctx.textAlign = "right";
+      ctx.fillText("v/vₜ", barX - 4, barY1 + 4);
+
+      /* skydiver */
+      const sx = W * 0.45, sy = view.py(state.y);
+      /* parachute */
+      if (state.deployed && state.chuteOpen > 0.02) {
+        const r = 28 * state.chuteOpen;
+        ctx.fillStyle = COLOR.oxblood;
+        ctx.beginPath();
+        ctx.arc(sx, sy - 22, r, Math.PI, 0);
+        ctx.fill();
+        /* canopy seams */
+        strokePath(ctx, COLOR.oxbloodDeep, 1);
+        ctx.beginPath();
+        for (let a = -Math.PI; a <= 0; a += Math.PI / 6) {
+          ctx.moveTo(sx, sy - 22);
+          ctx.lineTo(sx + Math.cos(a) * r, sy - 22 + Math.sin(a) * r);
+        }
+        ctx.stroke();
+        /* lines */
+        strokePath(ctx, COLOR.ink, 0.8);
+        ctx.beginPath();
+        ctx.moveTo(sx - r, sy - 22); ctx.lineTo(sx, sy - 6);
+        ctx.moveTo(sx + r, sy - 22); ctx.lineTo(sx, sy - 6);
+        ctx.stroke();
+      }
+      /* body */
+      ctx.fillStyle = COLOR.ink;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 5, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      /* arms */
+      strokePath(ctx, COLOR.ink, 2);
+      ctx.beginPath();
+      ctx.moveTo(sx - 4, sy);  ctx.lineTo(sx - 9, sy + 4);
+      ctx.moveTo(sx + 4, sy);  ctx.lineTo(sx + 9, sy + 4);
+      ctx.stroke();
+      /* legs */
+      ctx.beginPath();
+      ctx.moveTo(sx - 2, sy + 6); ctx.lineTo(sx - 5, sy + 13);
+      ctx.moveTo(sx + 2, sy + 6); ctx.lineTo(sx + 5, sy + 13);
+      ctx.stroke();
+
+      setReadout(root, "v", num(state.v));
+      setReadout(root, "vterm", num(vTerm));
+    }
+
+    root.querySelector('[data-action="deploy"]').addEventListener("click", (e) => {
+      if (state.deployed) return;
+      state.deployed = true;
+      state.b = 1.5;
+      e.currentTarget.classList.add("is-disabled");
+    });
+    recompute();
+    reset();
+    return { step, draw, reset, recompute };
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     EXHIBIT IV — IMPULSE SHOOTER
+     A short row of free 2D rigid bodies. Click anywhere to apply
+     an impulse J at the hit point. Δv = J/m, Δω = (r × J)/I.
+     ═══════════════════════════════════════════════════════════════════ */
+  function ImpulseDemo(root) {
+    const canvas = root.querySelector("canvas");
+    const hint   = root.querySelector(".hint");
+    const aspect = 2.0;
+    let view, ctx, W, H;
+
+    const g = 9.81;
+    const J_MAG = 6.0;        /* N·s */
+    let state;
+
+    function makeBlock(cx, w, h, m) {
+      return {
+        x: cx, y: h / 2,                /* world coords, y-up, y=0 floor */
+        theta: 0,
+        vx: 0, vy: 0,
+        omega: 0,
+        w, h,
+        m,
+        I: (1/12) * m * (w*w + h*h),    /* 2D rectangle moment of inertia */
+        sleep: true,
+      };
+    }
+
+    function recompute() {
+      const r = fitCanvas(canvas, aspect);
+      ctx = r.ctx; W = r.w; H = r.h;
+      view = makeViewport(W, H, 0, 0, 8 / W);   /* 8m wide world */
+    }
+
+    function reset() {
+      state = {
+        blocks: [
+          makeBlock(2.0, 0.9, 1.2, 1.0),
+          makeBlock(4.0, 0.9, 1.2, 1.0),
+          makeBlock(6.0, 0.9, 1.2, 1.0),
+        ],
+        hits: 0,
+        lastTorque: 0,
+      };
+      hint.classList.remove("is-hidden");
+    }
+
+    /* Returns the block whose oriented bounding box contains world point (wx,wy), else -1 */
+    function hitTest(wx, wy) {
+      for (let i = 0; i < state.blocks.length; i++) {
+        const b = state.blocks[i];
+        const dx = wx - b.x, dy = wy - b.y;
+        const c = Math.cos(-b.theta), s = Math.sin(-b.theta);
+        const lx = dx * c - dy * s;
+        const ly = dx * s + dy * c;
+        if (Math.abs(lx) <= b.w/2 && Math.abs(ly) <= b.h/2) return i;
+      }
+      return -1;
+    }
+
+    function applyImpulse(blockIdx, wx, wy, jx, jy) {
+      const b = state.blocks[blockIdx];
+      /* r is the application point relative to centre of mass */
+      const rx = wx - b.x, ry = wy - b.y;
+      /* Δv = J / m */
+      b.vx += jx / b.m;
+      b.vy += jy / b.m;
+      /* In 2D, r × J is a scalar: rx*jy - ry*jx */
+      const torque = rx * jy - ry * jx;
+      b.omega += torque / b.I;
+      b.sleep = false;
+      state.hits += 1;
+      state.lastTorque = torque;
+    }
+
+    function step(dt) {
+      const dtClamped = Math.min(dt, 1/60);     /* keep integration stable */
+      const sub = 3;
+      const h = dtClamped / sub;
+      for (let s = 0; s < sub; s++) {
+        for (const b of state.blocks) {
+          if (b.sleep) continue;
+          /* gravity */
+          b.vy -= g * h;
+          /* integrate */
+          b.x += b.vx * h;
+          b.y += b.vy * h;
+          b.theta += b.omega * h;
+          /* damping — slight air resistance so things eventually settle */
+          b.vx *= (1 - 0.6 * h);
+          b.vy *= (1 - 0.6 * h);
+          b.omega *= (1 - 1.6 * h);
+          /* floor collision against the oriented box's lowest corner */
+          const corners = [
+            [-b.w/2, -b.h/2], [b.w/2, -b.h/2],
+            [b.w/2,  b.h/2],  [-b.w/2, b.h/2],
+          ];
+          const c = Math.cos(b.theta), si = Math.sin(b.theta);
+          let pen = 0, contact = null;
+          for (const [lx, ly] of corners) {
+            const wx = b.x + lx*c - ly*si;
+            const wy = b.y + lx*si + ly*c;
+            if (wy < 0 && -wy > pen) { pen = -wy; contact = [lx, ly, wx, wy]; }
+          }
+          if (contact) {
+            const [lx, ly, wx, wy] = contact;
+            /* positional correction */
+            b.y += pen;
+            /* impulse at contact: vertical, normal = (0,1) */
+            const rx = wx - b.x;
+            const ry = (wy + pen) - b.y;
+            const vContactY = b.vy + b.omega * rx;   /* tangential cross-product in 2D */
+            if (vContactY < 0) {
+              /* restitution + friction */
+              const restitution = 0.18;
+              const massInv = 1 / b.m;
+              const inertiaInv = 1 / b.I;
+              const effMass = 1 / (massInv + rx * rx * inertiaInv);
+              const jn = -(1 + restitution) * vContactY * effMass;
+              b.vy += jn * massInv;
+              b.omega += rx * jn * inertiaInv;
+              /* horizontal friction */
+              const vContactX = b.vx - b.omega * ry;
+              const jt = -vContactX * 0.55 * effMass;
+              const jtClamped = Math.max(-jn * 0.55, Math.min(jn * 0.55, jt));
+              b.vx += jtClamped * massInv;
+              b.omega -= ry * jtClamped * inertiaInv;
+            }
+          }
+          /* sleep when motion is small */
+          if (Math.abs(b.vx) < 0.05 && Math.abs(b.vy) < 0.05 && Math.abs(b.omega) < 0.05 && pen === 0) {
+            const flat = Math.abs(Math.sin(b.theta * 2)) < 0.05;     /* near 0 or π/2 etc */
+            if (flat) b.sleep = true;
+          }
+        }
+      }
+    }
+
+    function draw() {
+      ctx.fillStyle = COLOR.paper;
+      ctx.fillRect(0, 0, W, H);
+      drawGrid(ctx, W, H, 20);
+
+      /* floor */
+      strokePath(ctx, COLOR.ink, 1.4);
+      ctx.beginPath();
+      ctx.moveTo(0, view.py(0));
+      ctx.lineTo(W, view.py(0));
+      ctx.stroke();
+      strokePath(ctx, COLOR.inkMute, 1);
+      ctx.beginPath();
+      for (let x = 4; x < W; x += 14) {
+        ctx.moveTo(x, view.py(0) + 1);
+        ctx.lineTo(x - 8, view.py(0) + 9);
+      }
+      ctx.stroke();
+
+      /* blocks */
+      for (const b of state.blocks) {
+        ctx.save();
+        ctx.translate(view.px(b.x), view.py(b.y));
+        ctx.rotate(-b.theta);
+        const wpx = b.w * view.pxPerM, hpx = b.h * view.pxPerM;
+        ctx.fillStyle = COLOR.paperDeep;
+        ctx.strokeStyle = COLOR.ink;
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(-wpx/2, -hpx/2, wpx, hpx);
+        ctx.strokeRect(-wpx/2 + 0.5, -hpx/2 + 0.5, wpx - 1, hpx - 1);
+        /* wood-grain hint: a few horizontal lines */
+        strokePath(ctx, COLOR.ruleSoft, 0.8);
+        ctx.beginPath();
+        for (let yy = -hpx/2 + 12; yy < hpx/2 - 4; yy += 14) {
+          ctx.moveTo(-wpx/2 + 6, yy);
+          ctx.lineTo( wpx/2 - 6, yy);
+        }
+        ctx.stroke();
+        /* centre of mass dot */
+        ctx.fillStyle = COLOR.oxblood;
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      setReadout(root, "hits", String(state.hits));
+      setReadout(root, "torque", num(state.lastTorque, 2, true));
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      /* canvas → world */
+      const wx = cx * view.mPerPx;
+      const wy = (H - cy) * view.mPerPx;
+      const idx = hitTest(wx, wy);
+      if (idx < 0) return;
+      /* impulse direction: from the click toward the block's centre, but
+         actually for "shooting" semantics we want the impulse to push the block
+         away from where the user clicked — so direction = (block.x - click) */
+      const b = state.blocks[idx];
+      const dx = b.x - wx, dy = b.y - wy;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      applyImpulse(idx, wx, wy, ux * J_MAG, uy * J_MAG + 0.5);  /* tiny upward bias */
+      hint.classList.add("is-hidden");
+    });
+
+    recompute();
+    reset();
+    return { step, draw, reset, recompute };
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     EXHIBIT V — SPIN CABINET
+     One body. Click → angular impulse. ω decays.
+     ═══════════════════════════════════════════════════════════════════ */
+  function SpinDemo(root) {
+    const canvas = root.querySelector("canvas");
+    const aspect = 1.0;
+    let view, ctx, W, H;
+
+    const I = 1/6;            /* unit 1m cube, 1kg */
+    const TAU_IMPULSE = 3;    /* N·m·s — calmer than the C# default of 10 */
+    let state;
+
+    function recompute() {
+      const r = fitCanvas(canvas, aspect);
+      ctx = r.ctx; W = r.w; H = r.h;
+    }
+
+    function reset() {
+      state = { theta: 0, omega: 0, totalRev: 0 };
+    }
+
+    function step(dt) {
+      state.omega *= Math.exp(-0.35 * dt);       /* gentle exponential decay */
+      state.theta += state.omega * dt;
+      if (Math.abs(state.theta) > Math.PI * 2) {
+        const revs = Math.floor(state.theta / (Math.PI * 2));
+        state.theta -= revs * Math.PI * 2;
+        state.totalRev += revs;
+      }
+    }
+
+    function draw() {
+      const cx = W / 2, cy = H / 2;
+      const R = Math.min(W, H) * 0.32;
+      ctx.fillStyle = COLOR.paper;
+      ctx.fillRect(0, 0, W, H);
+      drawGrid(ctx, W, H, 20);
+
+      /* axis ticks — visual reference for rotation */
+      strokePath(ctx, COLOR.ruleSoft, 1, [3,4]);
+      ctx.beginPath();
+      ctx.moveTo(cx - R - 30, cy);
+      ctx.lineTo(cx + R + 30, cy);
+      ctx.moveTo(cx, cy - R - 30);
+      ctx.lineTo(cx, cy + R + 30);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      /* spinning square */
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-state.theta);
+      /* shadow */
+      ctx.fillStyle = "rgba(60,42,18,0.10)";
+      ctx.fillRect(-R + 3, -R + 5, 2*R, 2*R);
+      /* face */
+      ctx.fillStyle = COLOR.paperDeep;
+      ctx.strokeStyle = COLOR.ink;
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(-R, -R, 2*R, 2*R);
+      ctx.strokeRect(-R + 0.5, -R + 0.5, 2*R - 1, 2*R - 1);
+      /* engraved cross-rules */
+      strokePath(ctx, COLOR.ruleSoft, 1);
+      ctx.beginPath();
+      ctx.moveTo(-R + 8, 0); ctx.lineTo(R - 8, 0);
+      ctx.moveTo(0, -R + 8); ctx.lineTo(0, R - 8);
+      ctx.stroke();
+      /* one corner ornament so the rotation is visible */
+      ctx.fillStyle = COLOR.oxblood;
+      ctx.beginPath();
+      ctx.arc(R - 14, -R + 14, 5, 0, Math.PI * 2);
+      ctx.fill();
+      /* centre dot */
+      ctx.fillStyle = COLOR.ink;
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      /* angular velocity arc indicator */
+      if (Math.abs(state.omega) > 0.05) {
+        strokePath(ctx, COLOR.oxblood, 2.2);
+        ctx.beginPath();
+        const arcR = R + 14;
+        const span = Math.min(Math.PI * 1.4, Math.abs(state.omega) * 0.4);
+        const dir = Math.sign(state.omega);
+        const a0 = -Math.PI / 2;
+        ctx.arc(cx, cy, arcR, a0, a0 + span * dir, dir < 0);
+        ctx.stroke();
+        /* arrow head */
+        const tipA = a0 + span * dir;
+        const tx = cx + Math.cos(tipA) * arcR;
+        const ty = cy + Math.sin(tipA) * arcR;
+        ctx.fillStyle = COLOR.oxblood;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx - dir * 6 * Math.cos(tipA - dir * 0.5),
+                   ty - dir * 6 * Math.sin(tipA - dir * 0.5));
+        ctx.lineTo(tx - dir * 6 * Math.cos(tipA + dir * 0.5),
+                   ty - dir * 6 * Math.sin(tipA + dir * 0.5));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      setReadout(root, "omega", num(state.omega, 2, true), Math.abs(state.omega) > 0.5);
+      const revs = state.totalRev + state.theta / (Math.PI * 2);
+      setReadout(root, "theta", num(revs, 2, true));
+    }
+
+    root.querySelector('[data-action="spin"]').addEventListener("click", () => {
+      state.omega += TAU_IMPULSE / I;            /* Δω = τ / I  ⇒  18 rad/s */
+    });
+    recompute();
+    reset();
+    return { step, draw, reset, recompute };
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     RUNNER
+     One RAF loop, IntersectionObserver to pause offscreen demos,
+     resize handling.
+     ═══════════════════════════════════════════════════════════════════ */
+  document.addEventListener("DOMContentLoaded", () => {
+    /* C# highlight first */
+    document.querySelectorAll("pre code.language-csharp").forEach(el => {
+      try { hljs.highlightElement(el); } catch (e) { /* no-op */ }
+    });
+
+    const FACTORIES = {
+      catapult: CatapultDemo,
+      dragrace: DragRaceDemo,
+      skydiver: SkydiverDemo,
+      impulse:  ImpulseDemo,
+      spin:     SpinDemo,
+    };
+
+    const demos = [];
+    document.querySelectorAll(".demo[data-demo]").forEach(root => {
+      const kind = root.getAttribute("data-demo");
+      const factory = FACTORIES[kind];
+      if (!factory) return;            /* the reset-plinth has no canvas */
+      const inst = factory(root);
+      inst.visible = false;
+      demos.push({ root, inst });
+    });
+
+    /* Pause demos that aren't on screen — saves battery on mobile. */
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          const found = demos.find(d => d.root === e.target);
+          if (found) found.inst.visible = e.isIntersecting;
+        }
+      }, { rootMargin: "120px 0px" });
+      demos.forEach(d => io.observe(d.root));
+    } else {
+      demos.forEach(d => d.inst.visible = true);
+    }
+
+    /* Master reset button on the Reset Plinth exhibit */
+    const masterBtn = document.querySelector('[data-action="reset-all"]');
+    if (masterBtn) {
+      masterBtn.addEventListener("click", () => {
+        demos.forEach(d => d.inst.reset());
+        /* a small confirm flash */
+        masterBtn.classList.add("is-armed");
+        setTimeout(() => masterBtn.classList.remove("is-armed"), 600);
+      });
+    }
+
+    /* Resize — debounced. Each demo recomputes its viewport. */
+    let resizeT;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeT);
+      resizeT = setTimeout(() => demos.forEach(d => d.inst.recompute && d.inst.recompute()), 120);
+    });
+
+    /* RAF loop */
+    let last = performance.now();
+    function tick(now) {
+      const dt = Math.min(1/30, (now - last) / 1000);
+      last = now;
+      for (const d of demos) {
+        if (!d.inst.visible) continue;
+        d.inst.step(dt);
+        d.inst.draw();
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   });
+})();
 </script>
 
 </body>
