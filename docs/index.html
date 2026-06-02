@@ -1,0 +1,2276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Physics Museum — After Hours</title>
+<meta name="description" content="A Unity 6 portfolio of six exhibits in classical mechanics. C#, PhysX, and one canvas demo per principle." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- KaTeX (no SRI — silent failure if hashes drift). -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+<!-- highlight.js core + the C# language pack only. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/languages/csharp.min.js"></script>
+
+<style>
+/* ===================================================================
+   PALETTE — sodium gallery lamp on a dark museum floor.
+   =================================================================== */
+:root {
+  --ink:        #07090F;
+  --ink-deep:   #04050A;
+  --vitrine:    #0E1320;
+  --vitrine-2:  #131A2A;
+  --vitrine-3:  #1A2236;
+  --line:       rgba(255, 211, 152, 0.085);
+  --line-bold:  rgba(255, 211, 152, 0.22);
+  --text:       #ECE6D4;
+  --text-soft:  #B7B09C;
+  --muted:      #6E6957;
+  --amber:      #FFB23D;
+  --amber-hi:   #FFD89A;
+  --amber-low:  #8A5E1F;
+  --cyan:       #6CE0F0;
+  --cyan-low:   #2B7D89;
+  --rose:       #F26E7C;
+  --leaf:       #9BE48A;
+
+  --serif: "Instrument Serif", "Iowan Old Style", "Apple Garamond", Georgia, serif;
+  --sans:  "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:  "JetBrains Mono", ui-monospace, "Menlo", "Consolas", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--ink); color: var(--text); }
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body {
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: 0.005em;
+  overflow-x: hidden;
+  background:
+    radial-gradient(1100px 540px at 18% -10%, rgba(255,178,61,0.10), transparent 70%),
+    radial-gradient(900px 460px at 95% 8%, rgba(108,224,240,0.05), transparent 70%),
+    radial-gradient(1200px 800px at 50% 110%, rgba(255,178,61,0.04), transparent 70%),
+    var(--ink);
+}
+
+/* fine starfield / gallery-dust overlay */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,0.42), transparent 50%),
+    radial-gradient(1px 1px at 78% 9%,  rgba(255,255,255,0.32), transparent 50%),
+    radial-gradient(1px 1px at 32% 68%, rgba(255,255,255,0.28), transparent 50%),
+    radial-gradient(1px 1px at 88% 73%, rgba(255,255,255,0.36), transparent 50%),
+    radial-gradient(1px 1px at 8%  88%, rgba(255,255,255,0.22), transparent 50%),
+    radial-gradient(1px 1px at 56% 38%, rgba(255,255,255,0.18), transparent 50%),
+    radial-gradient(1px 1px at 70% 92%, rgba(255,255,255,0.28), transparent 50%),
+    radial-gradient(1px 1px at 40% 14%, rgba(255,255,255,0.22), transparent 50%);
+  background-size: 600px 600px, 700px 700px, 540px 540px, 660px 660px, 520px 520px, 580px 580px, 720px 720px, 500px 500px;
+  opacity: 0.55;
+  z-index: 0;
+  mix-blend-mode: screen;
+}
+
+/* horizon glow line, like a far-off display case */
+body::after {
+  content: "";
+  position: fixed;
+  left: 0; right: 0; top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-bold) 30%, var(--line-bold) 70%, transparent);
+  z-index: 1;
+  pointer-events: none;
+}
+
+main { position: relative; z-index: 2; }
+
+/* ===================================================================
+   TYPE
+   =================================================================== */
+.serif { font-family: var(--serif); font-weight: 400; }
+.mono  { font-family: var(--mono); }
+.tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.tag.dim { color: var(--text-soft); }
+.tag.muted { color: var(--muted); }
+.tag .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); margin-right: 8px; vertical-align: 1px; }
+
+h1, h2, h3, h4 { font-weight: 400; margin: 0; }
+a { color: var(--amber-hi); text-decoration: none; border-bottom: 1px solid var(--line-bold); transition: color .2s, border-color .2s; }
+a:hover { color: var(--amber); border-color: var(--amber); }
+
+/* ===================================================================
+   PAGE FRAME
+   =================================================================== */
+.frame {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+@media (max-width: 720px) { .frame { padding: 0 20px; } }
+@media (max-width: 400px) { .frame { padding: 0 16px; } }
+
+/* ===================================================================
+   MASTHEAD — small chrome at the top
+   =================================================================== */
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 0 18px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.masthead .brand {
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--text-soft);
+}
+.masthead .brand .seal {
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line-bold);
+  border-radius: 50%;
+  color: var(--amber);
+  font-size: 10px;
+  letter-spacing: 0;
+}
+.masthead .brand .seal::before { content: "PM"; font-family: var(--serif); font-style: italic; font-size: 13px; }
+.masthead .meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+}
+.masthead .meta a { color: var(--text-soft); border-bottom-color: transparent; }
+.masthead .meta a:hover { color: var(--amber); }
+.masthead .meta .sep { color: var(--line-bold); }
+
+/* ===================================================================
+   HERO
+   =================================================================== */
+.hero {
+  padding: 88px 0 64px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+.hero .stamp {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 28px;
+  color: var(--text-soft);
+}
+.hero .stamp .line { flex: 0 0 56px; height: 1px; background: var(--line-bold); }
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(64px, 13vw, 184px);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  margin: 0;
+}
+.hero h1 .italic { font-style: italic; color: var(--amber); text-shadow: 0 0 50px rgba(255,178,61,0.35); }
+.hero .sub {
+  margin-top: 36px;
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.4vw, 28px);
+  line-height: 1.35;
+  max-width: 780px;
+  color: var(--text-soft);
+}
+.hero .sub em { color: var(--amber-hi); font-style: italic; }
+
+.hero-grid {
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+.hero-grid > div {
+  padding: 22px 22px 22px 0;
+  border-right: 1px solid var(--line);
+}
+.hero-grid > div:last-child { border-right: 0; padding-right: 0; }
+.hero-grid > div:not(:first-child) { padding-left: 22px; }
+.hero-grid .k {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px;
+}
+.hero-grid .v { font-family: var(--serif); font-size: 22px; color: var(--text); }
+.hero-grid .v small { color: var(--text-soft); font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; display: block; margin-top: 4px; }
+@media (max-width: 720px) {
+  .hero { padding: 56px 0 40px; }
+  .hero-grid { grid-template-columns: 1fr 1fr; }
+  .hero-grid > div:nth-child(2) { border-right: 0; padding-right: 0; }
+  .hero-grid > div:nth-child(3) { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 22px; margin-top: 0; }
+  .hero-grid > div:nth-child(4) { border-top: 1px solid var(--line); padding-top: 22px; }
+}
+
+/* ===================================================================
+   WAYFINDING — gallery hall directory
+   =================================================================== */
+.wayfind {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+.wayfind .label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.wayfind .label::before { content: "↳"; color: var(--amber); }
+.wayfind .stops {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.wayfind .stops a {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 16px 14px;
+  border-right: 1px solid var(--line);
+  border-bottom: 0;
+  color: var(--text);
+  transition: background .2s;
+}
+.wayfind .stops a:last-child { border-right: 0; }
+.wayfind .stops a:hover { background: rgba(255,178,61,0.04); color: var(--amber-hi); }
+.wayfind .stops .n { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: var(--amber); }
+.wayfind .stops .t { font-family: var(--serif); font-size: 18px; font-style: italic; line-height: 1.15; color: var(--text); }
+@media (max-width: 900px) {
+  .wayfind .stops { grid-template-columns: repeat(3, 1fr); }
+  .wayfind .stops a:nth-child(3) { border-right: 0; }
+  .wayfind .stops a:nth-child(n+4) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 480px) {
+  .wayfind .stops { grid-template-columns: repeat(2, 1fr); }
+  .wayfind .stops a { border-right: 1px solid var(--line); }
+  .wayfind .stops a:nth-child(3) { border-right: 1px solid var(--line); }
+  .wayfind .stops a:nth-child(2n) { border-right: 0; }
+  .wayfind .stops a:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+
+/* ===================================================================
+   PROLOGUE
+   =================================================================== */
+.prologue {
+  padding: 80px 0 56px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 64px;
+}
+.prologue h2 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(28px, 3.6vw, 44px);
+  color: var(--amber);
+  line-height: 1.05;
+}
+.prologue .body p {
+  font-family: var(--serif);
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.55;
+  color: var(--text-soft);
+  margin: 0 0 18px;
+}
+.prologue .body p:first-child { color: var(--text); }
+.prologue .body p em { color: var(--amber-hi); font-style: italic; }
+@media (max-width: 820px) {
+  .prologue { grid-template-columns: 1fr; gap: 24px; padding: 56px 0 40px; }
+}
+
+/* ===================================================================
+   VITRINE — exhibit card
+   =================================================================== */
+.exhibit {
+  padding: 96px 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 24px;
+}
+.exhibit-head {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 32px;
+  align-items: end;
+  margin-bottom: 36px;
+}
+.exhibit .num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(96px, 14vw, 200px);
+  line-height: 0.85;
+  color: var(--amber);
+  text-shadow: 0 0 60px rgba(255,178,61,0.30);
+  letter-spacing: -0.02em;
+}
+.exhibit .num .of {
+  display: block;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+  margin-top: 18px;
+  text-shadow: none;
+}
+.exhibit .head-r .eyebrow {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--text-soft);
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.exhibit .head-r .eyebrow .rule { flex: 1; height: 1px; background: var(--line); }
+.exhibit .head-r h3 {
+  font-family: var(--serif);
+  font-size: clamp(40px, 6.2vw, 84px);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.exhibit .head-r h3 em { color: var(--amber); font-style: italic; }
+.exhibit .head-r .principle {
+  margin-top: 18px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(18px, 2vw, 22px);
+  color: var(--text-soft);
+  max-width: 640px;
+}
+@media (max-width: 820px) {
+  .exhibit { padding: 64px 0; }
+  .exhibit-head { grid-template-columns: 1fr; gap: 16px; }
+}
+
+/* Vitrine grid — demo on left, code on right */
+.vitrine {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 32px;
+  margin-top: 28px;
+}
+@media (max-width: 1024px) {
+  .vitrine { grid-template-columns: 1fr; }
+}
+
+.glass {
+  background:
+    linear-gradient(180deg, rgba(255,211,152,0.04), transparent 35%),
+    linear-gradient(180deg, var(--vitrine), var(--vitrine-2));
+  border: 1px solid var(--line);
+  border-top-color: var(--line-bold);
+  position: relative;
+  overflow: hidden;
+}
+.glass::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--amber) 50%, transparent);
+  opacity: 0.6;
+}
+
+/* Demo card */
+.demo {
+  display: flex;
+  flex-direction: column;
+}
+.demo-frame {
+  padding: 14px 14px 0;
+  position: relative;
+}
+.demo-rail {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 12px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted);
+}
+.demo-rail .dots { display: flex; gap: 6px; }
+.demo-rail .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-bold); display: block; }
+.demo-rail .dots i.on { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+.demo canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+  background:
+    radial-gradient(60% 80% at 50% 100%, rgba(255,178,61,0.06), transparent 70%),
+    var(--ink-deep);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+.demo.tall canvas { height: 480px; }
+.demo-controls {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  padding: 16px 14px 18px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--vitrine-2), var(--vitrine));
+}
+.demo-readout {
+  flex: 1; min-width: 0;
+  display: flex; gap: 18px; flex-wrap: wrap;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--text-soft);
+}
+.demo-readout span { display: inline-flex; align-items: baseline; gap: 6px; }
+.demo-readout span b { color: var(--amber); font-weight: 500; font-variant-numeric: tabular-nums; }
+.demo-readout span i { color: var(--muted); font-style: normal; text-transform: uppercase; letter-spacing: 0.18em; font-size: 9px; }
+
+/* Buttons */
+button.btn {
+  appearance: none;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line-bold);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s, box-shadow .2s;
+}
+button.btn:hover { background: rgba(255,178,61,0.10); color: var(--amber); border-color: var(--amber); }
+button.btn.primary { color: var(--amber); border-color: var(--amber-low); box-shadow: 0 0 0 0 var(--amber-low); }
+button.btn.primary:hover { background: rgba(255,178,61,0.14); border-color: var(--amber); box-shadow: 0 0 22px rgba(255,178,61,0.25); }
+button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ============== FORMULA ============== */
+.formula {
+  padding: 28px 24px;
+  background:
+    radial-gradient(80% 120% at 50% 50%, rgba(255,178,61,0.06), transparent 70%),
+    var(--vitrine);
+  border: 1px solid var(--line);
+  border-left: 0; border-right: 0;
+  margin: 28px 0;
+  position: relative;
+}
+.formula::before, .formula::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 1px;
+  background: var(--line);
+}
+.formula::before { left: 0; }
+.formula::after  { right: 0; }
+.formula .ftag {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.formula .ftag::before { content: "ƒ"; color: var(--amber); font-family: var(--serif); font-style: italic; font-size: 18px; }
+.formula .math {
+  font-size: 1.15em;
+  color: var(--text);
+}
+.formula .katex { color: var(--text); }
+.formula .katex .mord, .formula .katex .mop, .formula .katex .mrel, .formula .katex .mbin { color: var(--text); }
+
+/* ============== NOTE (design note) ============== */
+.note {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 24px;
+  padding: 28px 24px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, transparent, rgba(108,224,240,0.03));
+  margin-top: 24px;
+}
+.note .label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--cyan);
+  border-right: 1px solid var(--line);
+  padding-right: 12px;
+  align-self: start;
+  line-height: 1.4;
+}
+.note .label::before { content: "✱"; display: block; color: var(--cyan); margin-bottom: 6px; font-size: 14px; }
+.note .body {
+  font-family: var(--serif);
+  font-size: clamp(17px, 1.5vw, 19px);
+  line-height: 1.55;
+  color: var(--text);
+}
+.note .body em { color: var(--cyan); font-style: italic; }
+.note .body code {
+  font-family: var(--mono); font-size: 0.86em;
+  color: var(--amber);
+  background: rgba(255,178,61,0.06);
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 720px) {
+  .note { grid-template-columns: 1fr; gap: 12px; }
+  .note .label { border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 12px; }
+}
+
+/* ============== CODE BLOCK ============== */
+.code {
+  position: relative;
+}
+.code .crail {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--text-soft);
+  background: var(--vitrine-2);
+}
+.code .crail .file { color: var(--text); }
+.code .crail .file b { color: var(--amber); font-weight: 500; }
+.code .crail .lang { color: var(--muted); }
+.code pre {
+  margin: 0;
+  padding: 22px 22px 22px 60px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.65;
+  background:
+    linear-gradient(90deg, var(--vitrine-2) 44px, var(--line) 44px, var(--line) 45px, transparent 45px),
+    var(--ink-deep);
+  overflow-x: auto;
+  counter-reset: ln;
+  color: var(--text);
+}
+.code pre code { background: transparent; padding: 0; display: block; }
+.code pre code .line {
+  display: block;
+  counter-increment: ln;
+  padding-left: 0;
+  position: relative;
+}
+.code pre code .line::before {
+  content: counter(ln, decimal-leading-zero);
+  position: absolute;
+  left: -54px; top: 0;
+  width: 36px;
+  text-align: right;
+  font-family: var(--mono); font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+/* Custom hljs theme — sodium gallery */
+.hljs                { color: var(--text); background: transparent; }
+.hljs-comment,
+.hljs-quote          { color: var(--muted); font-style: italic; }
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in       { color: var(--amber); }
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-title.class_   { color: var(--amber-hi); }
+.hljs-string,
+.hljs-doctag         { color: var(--leaf); }
+.hljs-number,
+.hljs-literal        { color: var(--cyan); }
+.hljs-function .hljs-title,
+.hljs-title.function_,
+.hljs-title          { color: var(--text); font-weight: 500; }
+.hljs-params         { color: var(--text-soft); }
+.hljs-attr,
+.hljs-attribute      { color: var(--cyan); }
+.hljs-symbol         { color: var(--rose); }
+.hljs-meta           { color: var(--text-soft); }
+.hljs-meta .hljs-string { color: var(--leaf); }
+.hljs-operator       { color: var(--text); }
+.hljs-punctuation    { color: var(--text-soft); }
+.hljs-variable,
+.hljs-template-variable { color: var(--text); }
+.hljs-property       { color: var(--text); }
+
+/* ============== EPILOGUE ============== */
+.epilogue {
+  padding: 96px 0 64px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+}
+.epilogue .left .e-eyebrow {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--amber); margin-bottom: 14px;
+}
+.epilogue h4 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(28px, 3.6vw, 44px);
+  color: var(--text);
+  line-height: 1.05;
+}
+.epilogue h4 em { color: var(--amber); }
+.epilogue .right {
+  font-family: var(--serif);
+  font-size: clamp(18px, 1.6vw, 21px);
+  color: var(--text-soft);
+  line-height: 1.55;
+}
+.epilogue .right p { margin: 0 0 16px; }
+.epilogue .right p:first-child { color: var(--text); }
+@media (max-width: 820px) {
+  .epilogue { grid-template-columns: 1fr; gap: 24px; padding: 64px 0 40px; }
+}
+
+/* ============== FOOTER ============== */
+footer {
+  padding: 32px 0 56px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+footer .right { display: flex; gap: 18px; }
+footer .right .sep { color: var(--line-bold); }
+footer a { color: var(--text-soft); border-bottom-color: transparent; }
+footer a:hover { color: var(--amber); }
+
+/* Focus ring */
+:focus-visible { outline: 1px solid var(--amber); outline-offset: 3px; }
+
+/* Selection */
+::selection { background: rgba(255,178,61,0.30); color: var(--text); }
+
+/* ===================================================================
+   TERMINAL MODE — phosphor-on-glass, when body.terminal
+   The giant title numerals + the "01–06" exhibit numerals keep their
+   serif identity (they're the brand wayfinding). Everything else goes
+   to JetBrains Mono with prompt markers and scanlines.
+   =================================================================== */
+body.terminal {
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+/* Scanlines + phosphor flicker — purely cosmetic, low-amplitude. */
+body.terminal main::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 3;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 2px,
+      rgba(255, 178, 61, 0.025) 2px,
+      rgba(255, 178, 61, 0.025) 3px
+    );
+  mix-blend-mode: screen;
+}
+/* Body copy + UI labels in mono. Display numerals stay serif on purpose. */
+body.terminal .hero .sub,
+body.terminal .prologue .body p,
+body.terminal .prologue .body p em,
+body.terminal .epilogue .right,
+body.terminal .epilogue .right p,
+body.terminal .exhibit .head-r .principle,
+body.terminal .note .body,
+body.terminal .formula .math,
+body.terminal .wayfind .stops .t,
+body.terminal .plinth-stage .ceremony p,
+body.terminal .plinth-stage .panel ul li .name {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+body.terminal .hero .sub  { font-size: 15px; max-width: 720px; }
+body.terminal .prologue .body p { font-size: 15px; }
+body.terminal .epilogue .right { font-size: 14px; }
+body.terminal .epilogue .right p { font-size: 14px; }
+body.terminal .note .body { font-size: 13px; line-height: 1.7; }
+
+/* Headings — title stays serif. Section/exhibit/epilogue inline-headings to mono. */
+body.terminal .prologue h2,
+body.terminal .epilogue h4 {
+  font-family: var(--mono);
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  color: var(--amber);
+  text-transform: lowercase;
+}
+body.terminal .prologue h2 em,
+body.terminal .epilogue h4 em { font-style: normal; color: var(--amber-hi); }
+body.terminal .prologue h2::before { content: "> "; color: var(--text-soft); }
+body.terminal .epilogue h4::before { content: "$ "; color: var(--text-soft); }
+
+/* Exhibit titles — go mono, lowercase, with bracket markers. Numerals stay big serif. */
+body.terminal .exhibit .head-r h3 {
+  font-family: var(--mono);
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(24px, 3.4vw, 38px);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-transform: lowercase;
+  color: var(--text);
+}
+body.terminal .exhibit .head-r h3 em { font-style: normal; color: var(--amber); }
+body.terminal .exhibit .head-r h3::before { content: "── "; color: var(--text-soft); }
+
+/* Italic accents → square-bracket annotations. */
+body.terminal .hero .sub em,
+body.terminal .prologue .body p em,
+body.terminal .note .body em,
+body.terminal .epilogue .right p em {
+  font-style: normal;
+  color: var(--amber);
+}
+body.terminal .hero .sub em::before,
+body.terminal .prologue .body p em::before,
+body.terminal .note .body em::before,
+body.terminal .epilogue .right p em::before { content: "["; color: var(--amber-low); }
+body.terminal .hero .sub em::after,
+body.terminal .prologue .body p em::after,
+body.terminal .note .body em::after,
+body.terminal .epilogue .right p em::after { content: "]"; color: var(--amber-low); }
+
+/* Wayfinding rows — turn the italic display into clean mono lines */
+body.terminal .wayfind .stops .t {
+  font-size: 13px;
+  text-transform: lowercase;
+  color: var(--text);
+}
+body.terminal .wayfind .stops a::before {
+  content: "▸"; color: var(--amber); margin-right: 4px;
+}
+body.terminal .wayfind .stops a { padding: 14px; }
+
+/* Plinth — terminal vibe */
+body.terminal .plinth-stage .ceremony .big {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: clamp(22px, 2.8vw, 30px);
+  line-height: 1.2;
+  text-transform: lowercase;
+  color: var(--text);
+}
+body.terminal .plinth-stage .ceremony .big em { color: var(--amber); font-style: normal; }
+body.terminal .plinth-stage .ceremony .big::before { content: "$ "; color: var(--text-soft); }
+body.terminal .plinth-stage .panel ul li .name { font-size: 13px; text-transform: lowercase; }
+body.terminal .plinth-stage .panel ul li .name::before { content: "./"; color: var(--muted); }
+
+/* Hero stamp marker */
+body.terminal .hero .stamp .tag::before { content: "> "; color: var(--text-soft); margin-right: 4px; }
+
+/* Code labels — already mono. Tweak to keep visual integrity. */
+
+/* Formula label — keep serif ƒ glyph because it's iconic. */
+
+/* Ensure scanlines lay over content, but not the tweak panel. */
+body.terminal #tweaks { z-index: 60; }
+
+/* Reset Plinth — slightly different: no demo grid, just a single ceremonial card */
+.exhibit.plinth .vitrine { grid-template-columns: 1fr; }
+.plinth-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--line);
+}
+.plinth-stage .ceremony {
+  padding: 56px 40px;
+  background:
+    radial-gradient(60% 100% at 50% 50%, rgba(255,178,61,0.08), transparent 70%),
+    var(--vitrine);
+  display: flex; flex-direction: column; gap: 20px; justify-content: center; align-items: flex-start;
+  border-right: 1px solid var(--line);
+}
+.plinth-stage .ceremony .big {
+  font-family: var(--serif); font-style: italic;
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 0.95;
+  color: var(--text);
+}
+.plinth-stage .ceremony .big em { color: var(--amber); }
+.plinth-stage .ceremony p {
+  font-family: var(--serif); font-size: 19px; color: var(--text-soft); max-width: 460px; margin: 0;
+}
+#btn-reset-all {
+  margin-top: 8px;
+  padding: 18px 26px;
+  font-size: 12px; letter-spacing: 0.32em;
+  border: 1px solid var(--amber);
+  color: var(--amber);
+  background:
+    linear-gradient(180deg, rgba(255,178,61,0.04), rgba(255,178,61,0.10));
+  cursor: pointer;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  transition: all .25s;
+  position: relative;
+}
+#btn-reset-all:hover {
+  background: var(--amber);
+  color: var(--ink);
+  box-shadow: 0 0 40px rgba(255,178,61,0.35);
+}
+#btn-reset-all .arrow { margin-left: 14px; }
+.plinth-stage .panel {
+  padding: 32px 28px;
+  background: var(--ink-deep);
+}
+.plinth-stage .panel .ptitle {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 14px;
+}
+.plinth-stage .panel ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.plinth-stage .panel ul li {
+  display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+  font-family: var(--mono); font-size: 12px; color: var(--text-soft);
+}
+.plinth-stage .panel ul li b { color: var(--amber); font-weight: 500; }
+.plinth-stage .panel ul li .name { color: var(--text); font-family: var(--serif); font-style: italic; font-size: 16px; }
+.plinth-stage .panel ul li .state { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--leaf); }
+.plinth-stage .panel ul li .state.idle { color: var(--muted); }
+@media (max-width: 820px) {
+  .plinth-stage { grid-template-columns: 1fr; }
+  .plinth-stage .ceremony { border-right: 0; border-bottom: 1px solid var(--line); padding: 36px 24px; }
+}
+
+/* Tweaks panel */
+#tweaks {
+  position: fixed;
+  right: 18px; bottom: 18px;
+  width: 280px;
+  background: var(--vitrine);
+  border: 1px solid var(--line-bold);
+  z-index: 50;
+  font-family: var(--sans);
+  display: none;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+}
+#tweaks.show { display: block; }
+#tweaks .tw-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--text-soft);
+}
+#tweaks .tw-head b { color: var(--amber); font-weight: 500; }
+#tweaks .tw-head button { background: transparent; border: 0; color: var(--text-soft); cursor: pointer; font-family: var(--mono); font-size: 14px; padding: 4px 6px; }
+#tweaks .tw-head button:hover { color: var(--amber); }
+#tweaks .tw-body { padding: 14px 16px 18px; display: grid; gap: 14px; }
+#tweaks .tw-row .tw-label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 8px;
+}
+#tweaks .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#tweaks .swatches button {
+  height: 32px; border: 1px solid var(--line); background: transparent; cursor: pointer;
+  position: relative;
+}
+#tweaks .swatches button .sw { position: absolute; inset: 6px; }
+#tweaks .swatches button.active { border-color: var(--text); }
+#tweaks .toggle { display: flex; gap: 6px; }
+#tweaks .toggle button {
+  flex: 1; padding: 8px; border: 1px solid var(--line); background: transparent; color: var(--text-soft);
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer;
+}
+#tweaks .toggle button.active { color: var(--amber); border-color: var(--amber); background: rgba(255,178,61,0.06); }
+</style>
+</head>
+<body>
+
+<main>
+<div class="frame">
+
+  <!-- ============ MASTHEAD ============ -->
+  <div class="masthead">
+    <div class="brand">
+      <span class="seal"></span>
+      <span>Physics Museum &nbsp;·&nbsp; <span style="color:var(--amber)">After Hours</span></span>
+    </div>
+    <div class="meta">
+      <span>Gallery 06 / Mech.</span>
+      <span class="sep">·</span>
+      <span>Hours: 24 / 7</span>
+      <span class="sep">·</span>
+      <a href="https://github.com/nathanaelhub/physics-museum" target="_blank" rel="noopener">↗ Repo</a>
+    </div>
+  </div>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="stamp">
+      <span class="line"></span>
+      <span class="tag"><span class="dot"></span>Now showing — six exhibits</span>
+    </div>
+    <h1>Physics<br/><span class="italic">Museum.</span></h1>
+    <p class="sub">
+      Six small Unity scenes that each isolate <em>one principle</em> of classical mechanics —
+      the kind of room where you'd press a brass button and watch a single equation play itself out
+      in the spotlight.
+    </p>
+
+    <div class="hero-grid">
+      <div>
+        <div class="k">Engine</div>
+        <div class="v">Unity 6 <small>PhysX 5.1 · URP</small></div>
+      </div>
+      <div>
+        <div class="k">Language</div>
+        <div class="v">C# 9 <small>MonoBehaviour · Rigidbody API</small></div>
+      </div>
+      <div>
+        <div class="k">Exhibits</div>
+        <div class="v">06 <small>Five demos · One reset plinth</small></div>
+      </div>
+      <div>
+        <div class="k">Repository</div>
+        <div class="v"><a href="https://github.com/nathanaelhub/physics-museum" target="_blank" rel="noopener">/physics-museum</a><small>github.com/nathanaelhub</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WAYFINDING ============ -->
+  <nav class="wayfind" aria-label="Exhibit directory">
+    <div class="label">Floor plan — follow the line to any exhibit</div>
+    <div class="stops">
+      <a href="#ex-1"><span class="n">01 — Hall A</span><span class="t">The Kinematic Catapult</span></a>
+      <a href="#ex-2"><span class="n">02 — Hall A</span><span class="t">The Drag Race</span></a>
+      <a href="#ex-3"><span class="n">03 — Hall B</span><span class="t">Skydiver &amp; Parachute</span></a>
+      <a href="#ex-4"><span class="n">04 — Hall B</span><span class="t">The Impulse Shooter</span></a>
+      <a href="#ex-5"><span class="n">05 — Hall C</span><span class="t">The Spin Cabinet</span></a>
+      <a href="#ex-6"><span class="n">06 — Atrium</span><span class="t">The Reset Plinth</span></a>
+    </div>
+  </nav>
+
+  <!-- ============ PROLOGUE ============ -->
+  <section class="prologue">
+    <h2>A room for<br/>every equation.</h2>
+    <div class="body">
+      <p>Most physics tutorials demo the engine. This catalogue does the opposite — each scene is
+      <em>tuned away</em> from engine defaults until only the equation remains.</p>
+      <p>Where the equation is a closed-form trajectory, the Rigidbody is removed and <code style="font-family:var(--mono);font-size:0.86em;color:var(--amber);background:rgba(255,178,61,0.06);padding:1px 6px;border:1px solid var(--line)">transform.position</code> is written directly. Where the equation is <em>F = m·a</em>, the
+      force mode is intentionally mass-dependent so heavy bodies feel heavy. Where damping matters,
+      Unity 6's renamed <code style="font-family:var(--mono);font-size:0.86em;color:var(--amber);background:rgba(255,178,61,0.06);padding:1px 6px;border:1px solid var(--line)">linearDamping</code> is named exactly because aerodynamic drag and the solver's velocity
+      damping are not the same thing — and the museum should not pretend otherwise.</p>
+      <p>Each exhibit ships with its formula, its working code, and the one design decision that
+      keeps the lesson legible. Press the buttons.</p>
+    </div>
+  </section>
+
+  <!-- ====================================================
+       EXHIBIT 01 — KINEMATIC CATAPULT
+       ==================================================== -->
+  <section class="exhibit" id="ex-1">
+    <div class="exhibit-head">
+      <div class="num">01<span class="of">— of six —</span></div>
+      <div class="head-r">
+        <div class="eyebrow">Hall A · Kinematics<span class="rule"></span>3 m × 4 m vitrine</div>
+        <h3>The Kinematic<br/><em>Catapult.</em></h3>
+        <p class="principle">A projectile under gravity, written as a closed-form trajectory and read out frame by frame.</p>
+      </div>
+    </div>
+
+    <div class="formula">
+      <div class="ftag">Formula — projectile position at time t</div>
+      <div class="math">\[ x_f \;=\; \tfrac{1}{2}\,a\,t^{2} \;+\; v_i\,t \;+\; x_i \]</div>
+    </div>
+
+    <div class="vitrine">
+      <div class="glass demo">
+        <div class="demo-frame">
+          <div class="demo-rail"><span>vitrine 01 / live</span><span class="dots"><i class="on"></i><i></i><i></i></span></div>
+          <canvas id="c1" width="600" height="360" aria-label="Catapult trajectory"></canvas>
+        </div>
+        <div class="demo-controls">
+          <button class="btn primary" id="b1-launch">↗ Launch</button>
+          <button class="btn" id="b1-reset">Reset</button>
+          <div class="demo-readout">
+            <span><i>vᵢ</i><b id="r1-v">—</b></span>
+            <span><i>range</i><b id="r1-range">— m</b></span>
+            <span><i>t</i><b id="r1-t">0.00 s</b></span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="note">
+          <div class="label">Design<br/>note</div>
+          <div class="body">
+            Intentionally <em>not</em> a Rigidbody. Drag, substep integration, and contact resolution
+            would each stamp their fingerprints on the trajectory — and the trajectory <em>is</em>
+            the exhibit. Writing <code>transform.position</code> directly keeps the formula pure.
+          </div>
+        </div>
+        <div class="glass code">
+          <div class="crail"><span class="file"><b>KinematicCatapult</b>.cs</span><span class="lang">C# · MonoBehaviour</span></div>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class KinematicCatapult : MonoBehaviour
+{
+    public Vector2 vxRange = new(3.5f, 6.8f);
+    public Vector2 vyRange = new(6.0f, 9.6f);
+    public float   g       = 9.81f;
+
+    Vector3 x0;
+    Vector3 v;
+    float   t;
+    bool    flying;
+
+    void Awake() =&gt; x0 = transform.position;
+
+    public void Launch()
+    {
+        v = new Vector3(
+            Random.Range(vxRange.x, vxRange.y),
+            Random.Range(vyRange.x, vyRange.y),
+            0f);
+        transform.position = x0;
+        t = 0f;
+        flying = true;
+    }
+
+    void Update()
+    {
+        if (!flying) return;
+        t += Time.deltaTime;
+
+        // x_f = ½ a t² + vᵢ t + xᵢ  — written directly.
+        // No Rigidbody: drag and contact resolution stay out of the lesson.
+        Vector3 a = Vector3.down * g;
+        transform.position = 0.5f * a * t * t + v * t + x0;
+
+        if (transform.position.y &lt;= x0.y) flying = false;
+    }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================
+       EXHIBIT 02 — DRAG RACE
+       ==================================================== -->
+  <section class="exhibit" id="ex-2">
+    <div class="exhibit-head">
+      <div class="num">02<span class="of">— of six —</span></div>
+      <div class="head-r">
+        <div class="eyebrow">Hall A · Newton II<span class="rule"></span>8 m straight track</div>
+        <h3>The Drag<br/><em>Race.</em></h3>
+        <p class="principle">Two cubes, identical thrust, one is ten times heavier. The √10 lives in the timing strip.</p>
+      </div>
+    </div>
+
+    <div class="formula">
+      <div class="ftag">Formula — Newton's Second Law, solved for acceleration</div>
+      <div class="math">\[ F \;=\; m\,a \qquad \Longrightarrow \qquad a \;=\; \dfrac{F}{m} \]</div>
+    </div>
+
+    <div class="vitrine">
+      <div class="glass demo">
+        <div class="demo-frame">
+          <div class="demo-rail"><span>vitrine 02 / live</span><span class="dots"><i class="on"></i><i></i><i></i></span></div>
+          <canvas id="c2" width="600" height="300" aria-label="Two-mass drag race"></canvas>
+        </div>
+        <div class="demo-controls">
+          <button class="btn primary" id="b2-go">▶ Throttle</button>
+          <button class="btn" id="b2-reset">Reset</button>
+          <div class="demo-readout">
+            <span><i>light · 10 kg</i><b id="r2-t1">— s</b></span>
+            <span><i>heavy · 100 kg</i><b id="r2-t2">— s</b></span>
+            <span><i>ratio</i><b id="r2-ratio">— ×</b></span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="note">
+          <div class="label">Design<br/>note</div>
+          <div class="body">
+            <code>ForceMode.Force</code> is the mass-dependent choice — and the choice. Using
+            <code>ForceMode.Acceleration</code> would have hidden the lesson by giving both cubes
+            the same <em>a</em>, and the heavy cube would finish in a dead heat with the light one.
+            The √10 is the exhibit.
+          </div>
+        </div>
+        <div class="glass code">
+          <div class="crail"><span class="file"><b>DragRace</b>.cs</span><span class="lang">C# · Rigidbody</span></div>
+<pre><code class="language-csharp">using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class DragRace : MonoBehaviour
+{
+    [Tooltip("Newtons — identical for the 10 kg and 100 kg cube.")]
+    public float thrust = 80f;
+
+    Rigidbody rb;
+    void Awake() =&gt; rb = GetComponent&lt;Rigidbody&gt;();
+
+    // ForceMode.Force is mass-dependent.
+    // a = F / m  →  the 100 kg cube takes √10 ≈ 3.16× longer to cover the track.
+    public void Throttle() =&gt;
+        rb.AddForce(Vector3.forward * thrust, ForceMode.Force);
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================
+       EXHIBIT 03 — SKYDIVER & PARACHUTE
+       ==================================================== -->
+  <section class="exhibit" id="ex-3">
+    <div class="exhibit-head">
+      <div class="num">03<span class="of">— of six —</span></div>
+      <div class="head-r">
+        <div class="eyebrow">Hall B · Damping<span class="rule"></span>tall vitrine · vertical</div>
+        <h3>The Skydiver<br/>&amp; <em>Parachute.</em></h3>
+        <p class="principle">Gravity pulls; damping pushes back. At equilibrium, velocity stops climbing.</p>
+      </div>
+    </div>
+
+    <div class="formula">
+      <div class="ftag">Formula — terminal velocity from balance of forces</div>
+      <div class="math">\[ m\,g \;=\; b\,v \qquad \Longrightarrow \qquad v_{\text{term}} \;=\; \dfrac{m\,g}{b} \]</div>
+    </div>
+
+    <div class="vitrine">
+      <div class="glass demo tall">
+        <div class="demo-frame">
+          <div class="demo-rail"><span>vitrine 03 / live</span><span class="dots"><i class="on"></i><i></i><i></i></span></div>
+          <canvas id="c3" width="600" height="480" aria-label="Falling skydiver with parachute"></canvas>
+        </div>
+        <div class="demo-controls">
+          <button class="btn primary" id="b3-chute">⛱ Deploy Parachute</button>
+          <button class="btn" id="b3-reset">Reset</button>
+          <div class="demo-readout">
+            <span><i>v</i><b id="r3-v">0.0 m/s</b></span>
+            <span><i>b</i><b id="r3-b">0.20</b></span>
+            <span><i>v_term</i><b id="r3-vt">49.0 m/s</b></span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="note">
+          <div class="label">Design<br/>note</div>
+          <div class="body">
+            Unity 6 renamed <code>Rigidbody.drag</code> to <code>linearDamping</code> — a
+            long-overdue clarification, because aerodynamic drag (a function of <em>v²</em>, area,
+            and air density) and the engine's linear-velocity damping are not the same thing.
+            Naming them apart lets the engine say so out loud.
+          </div>
+        </div>
+        <div class="glass code">
+          <div class="crail"><span class="file"><b>SkydiverChute</b>.cs</span><span class="lang">C# · Unity 6</span></div>
+<pre><code class="language-csharp">using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class SkydiverChute : MonoBehaviour
+{
+    public float bFreefall = 0.2f;   // open-air damping
+    public float bChute    = 1.5f;   // parachute-deployed damping
+
+    Rigidbody rb;
+
+    void Awake()
+    {
+        rb = GetComponent&lt;Rigidbody&gt;();
+        // Unity 6: Rigidbody.drag → Rigidbody.linearDamping.
+        // It is *not* aerodynamic drag; it is the solver's
+        // linear-velocity damping coefficient, and the rename
+        // says so explicitly.
+        rb.linearDamping = bFreefall;
+    }
+
+    public void DeployParachute() =&gt; rb.linearDamping = bChute;
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================
+       EXHIBIT 04 — IMPULSE SHOOTER
+       ==================================================== -->
+  <section class="exhibit" id="ex-4">
+    <div class="exhibit-head">
+      <div class="num">04<span class="of">— of six —</span></div>
+      <div class="head-r">
+        <div class="eyebrow">Hall B · Impulse<span class="rule"></span>three rigid blocks · interactive</div>
+        <h3>The Impulse<br/><em>Shooter.</em></h3>
+        <p class="principle">Hit a block dead-centre, it translates. Hit a corner, it tumbles. The hit-point is the design.</p>
+      </div>
+    </div>
+
+    <div class="formula">
+      <div class="ftag">Formula — impulse → linear and angular velocity change</div>
+      <div class="math">\[ \Delta v \;=\; \dfrac{J}{m} \qquad \Delta \omega \;=\; I^{-1}\,(\mathbf{r} \times \mathbf{J}) \]</div>
+    </div>
+
+    <div class="vitrine">
+      <div class="glass demo">
+        <div class="demo-frame">
+          <div class="demo-rail"><span>vitrine 04 / live — click any block</span><span class="dots"><i class="on"></i><i></i><i></i></span></div>
+          <canvas id="c4" width="600" height="360" aria-label="Three blocks struck by impulses"></canvas>
+        </div>
+        <div class="demo-controls">
+          <button class="btn" id="b4-reset">Reset blocks</button>
+          <div class="demo-readout">
+            <span><i>impulse</i><b>J = 6 N·s</b></span>
+            <span><i>hits</i><b id="r4-hits">0</b></span>
+            <span><i>last τ</i><b id="r4-tau">— N·m·s</b></span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="note">
+          <div class="label">Design<br/>note</div>
+          <div class="body">
+            <code>AddForceAtPosition</code> — not <code>AddForce</code> — is the soul of the
+            exhibit. Striking a Jenga block dead-centre and striking it on the corner has to
+            <em>feel</em> different in the hand, or there is no exhibit. The cross product
+            <em>r × J</em> is what supplies the difference.
+          </div>
+        </div>
+        <div class="glass code">
+          <div class="crail"><span class="file"><b>ImpulseShooter</b>.cs</span><span class="lang">C# · Rigidbody</span></div>
+<pre><code class="language-csharp">using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class ImpulseShooter : MonoBehaviour
+{
+    public float impulseMagnitude = 6f;   // N·s
+
+    Rigidbody rb;
+    void Awake() =&gt; rb = GetComponent&lt;Rigidbody&gt;();
+
+    void OnMouseDown()
+    {
+        var ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        if (!Physics.Raycast(ray, out var hit) || hit.rigidbody != rb) return;
+
+        Vector3 J = Vector3.up * impulseMagnitude;
+
+        // AddForceAtPosition splits the impulse two ways:
+        //   Δv  = J / m
+        //   Δω  = I⁻¹ ( r × J )       with r = hit.point − centre
+        // AddForce would discard r — and with it, the exhibit.
+        rb.AddForceAtPosition(J, hit.point, ForceMode.Impulse);
+    }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================
+       EXHIBIT 05 — SPIN CABINET
+       ==================================================== -->
+  <section class="exhibit" id="ex-5">
+    <div class="exhibit-head">
+      <div class="num">05<span class="of">— of six —</span></div>
+      <div class="head-r">
+        <div class="eyebrow">Hall C · Rotation<span class="rule"></span>unit cube · I = 1/6 kg·m²</div>
+        <h3>The Spin<br/><em>Cabinet.</em></h3>
+        <p class="principle">A torque-impulse spins a unit cube. Damping pulls it back down. The constant is the homework.</p>
+      </div>
+    </div>
+
+    <div class="formula">
+      <div class="ftag">Formula — angular impulse → angular velocity</div>
+      <div class="math">\[ \Delta \omega \;=\; I^{-1}\,\boldsymbol{\tau}_{\text{impulse}} \]</div>
+    </div>
+
+    <div class="vitrine">
+      <div class="glass demo">
+        <div class="demo-frame">
+          <div class="demo-rail"><span>vitrine 05 / live</span><span class="dots"><i class="on"></i><i></i><i></i></span></div>
+          <canvas id="c5" width="600" height="360" aria-label="Square rotating with applied torque"></canvas>
+        </div>
+        <div class="demo-controls">
+          <button class="btn primary" id="b5-spin">⟳ Apply Spin</button>
+          <button class="btn" id="b5-reset">Reset</button>
+          <div class="demo-readout">
+            <span><i>ω</i><b id="r5-w">0.0 rad/s</b></span>
+            <span><i>revs</i><b id="r5-rev">0.00</b></span>
+            <span><i>τ</i><b>3 N·m·s</b></span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="note">
+          <div class="label">Design<br/>note</div>
+          <div class="body">
+            The default <code>torqueVector = (0, 10, 0)</code> in the C# gives Δω ≈ 60 rad/s
+            on a 1 kg unit cube — close to 10 revolutions per second. The constant wants tuning;
+            the cabinet is the lesson, the constant is <em>homework left for the visitor</em>.
+          </div>
+        </div>
+        <div class="glass code">
+          <div class="crail"><span class="file"><b>SpinCabinet</b>.cs</span><span class="lang">C# · AddTorque</span></div>
+<pre><code class="language-csharp">using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class SpinCabinet : MonoBehaviour
+{
+    [Tooltip("τ in N·m·s — homework left for the visitor.")]
+    public Vector3 torqueVector = new(0f, 10f, 0f);
+
+    Rigidbody rb;
+    void Awake() =&gt; rb = GetComponent&lt;Rigidbody&gt;();
+
+    // Δω = I⁻¹ · τ_impulse.
+    // For a unit cube of mass 1 kg this is Δω ≈ 60 rad/s ≈ 10 rev/s.
+    public void ApplySpin() =&gt;
+        rb.AddTorque(torqueVector, ForceMode.Impulse);
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================
+       EXHIBIT 06 — RESET PLINTH
+       ==================================================== -->
+  <section class="exhibit plinth" id="ex-6">
+    <div class="exhibit-head">
+      <div class="num">06<span class="of">— of six —</span></div>
+      <div class="head-r">
+        <div class="eyebrow">Atrium · Reset<span class="rule"></span>master switch · ceremonial</div>
+        <h3>The Reset<br/><em>Plinth.</em></h3>
+        <p class="principle">A single brass button that sets every other exhibit back to opening hours.</p>
+      </div>
+    </div>
+
+    <div class="formula">
+      <div class="ftag">Formula — state restoration</div>
+      <div class="math">\[ \mathbf{x},\,\mathbf{R},\,\mathbf{v},\,\boldsymbol{\omega} \;\longleftarrow\; \mathbf{x}_0,\;\mathbf{R}_0,\;\mathbf{0},\;\mathbf{0} \]</div>
+    </div>
+
+    <div class="vitrine">
+      <div class="glass">
+        <div class="plinth-stage">
+          <div class="ceremony">
+            <div class="big">Restore the<br/><em>opening hours.</em></div>
+            <p>Press once. Positions, rotations, velocities, and angular velocities are returned to their starting frames. The solver is then told, gently, to forget the last hour.</p>
+            <button id="btn-reset-all">Reset all exhibits<span class="arrow">→</span></button>
+          </div>
+          <div class="panel">
+            <div class="ptitle">Subjects under control</div>
+            <ul>
+              <li><b>01</b><span class="name">Catapult</span><span class="state" data-plinth="1">idle</span></li>
+              <li><b>02</b><span class="name">Drag Race</span><span class="state" data-plinth="2">idle</span></li>
+              <li><b>03</b><span class="name">Skydiver</span><span class="state" data-plinth="3">idle</span></li>
+              <li><b>04</b><span class="name">Impulse</span><span class="state" data-plinth="4">idle</span></li>
+              <li><b>05</b><span class="name">Spin Cabinet</span><span class="state" data-plinth="5">idle</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="note">
+        <div class="label">Design<br/>note</div>
+        <div class="body">
+          The non-obvious line is <code>rb.Sleep()</code>. Zeroing a Rigidbody's velocity while it
+          is still in contact with the floor lets the next <code>FixedUpdate</code> hand it a
+          micro-velocity from contact resolution — and the exhibit looks subtly broken. <em>Sleep</em>
+          tells the solver: don't touch this one.
+        </div>
+      </div>
+
+      <div class="glass code">
+        <div class="crail"><span class="file"><b>ResetPlinth</b>.cs</span><span class="lang">C# · master switch</span></div>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class ResetPlinth : MonoBehaviour
+{
+    public Rigidbody[] subjects;
+    Vector3[]    x0;
+    Quaternion[] R0;
+
+    void Awake()
+    {
+        x0 = new Vector3[subjects.Length];
+        R0 = new Quaternion[subjects.Length];
+        for (int i = 0; i &lt; subjects.Length; i++)
+        {
+            x0[i] = subjects[i].position;
+            R0[i] = subjects[i].rotation;
+        }
+    }
+
+    public void ResetAll()
+    {
+        for (int i = 0; i &lt; subjects.Length; i++)
+        {
+            var rb = subjects[i];
+            rb.position        = x0[i];
+            rb.rotation        = R0[i];
+            rb.linearVelocity  = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+
+            // Zeroing while in contact lets the next FixedUpdate hand the
+            // body a micro-velocity from contact resolution, and the
+            // exhibit looks subtly broken. Sleep tells the solver:
+            // don't touch this one.
+            rb.Sleep();
+        }
+    }
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EPILOGUE ============ -->
+  <section class="epilogue">
+    <div class="left">
+      <div class="e-eyebrow">↳ Notes from the curator</div>
+      <h4>The museum<br/>is the <em>argument.</em></h4>
+    </div>
+    <div class="right">
+      <p>Game-engine physics is a black box wrapped in friendly methods. The danger isn't that the
+      box is wrong — it's that the box is right in ways you didn't intend.</p>
+      <p>Every exhibit here picks the <em>least</em> convenient API that still works, because it's
+      the one that forces the equation to be visible. <code style="font-family:var(--mono);color:var(--amber);background:rgba(255,178,61,0.06);padding:1px 6px;border:1px solid var(--line);font-size:0.86em">ForceMode.Force</code> over
+      <code style="font-family:var(--mono);color:var(--amber);background:rgba(255,178,61,0.06);padding:1px 6px;border:1px solid var(--line);font-size:0.86em">.Acceleration</code>. <code style="font-family:var(--mono);color:var(--amber);background:rgba(255,178,61,0.06);padding:1px 6px;border:1px solid var(--line);font-size:0.86em">AddForceAtPosition</code> over <code style="font-family:var(--mono);color:var(--amber);background:rgba(255,178,61,0.06);padding:1px 6px;border:1px solid var(--line);font-size:0.86em">AddForce</code>.
+      <code style="font-family:var(--mono);color:var(--amber);background:rgba(255,178,61,0.06);padding:1px 6px;border:1px solid var(--line);font-size:0.86em">transform.position</code> over a Rigidbody, when the equation is closed-form.</p>
+      <p>Read the code, press the buttons, then go open the repository. The lights stay on.</p>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div>Physics Museum · 2026</div>
+    <div class="right">
+      <a href="https://github.com/nathanaelhub/physics-museum" target="_blank" rel="noopener">github.com/nathanaelhub/physics-museum</a>
+      <span class="sep">·</span>
+      <span>Built with KaTeX · highlight.js · 2-D canvas</span>
+    </div>
+  </footer>
+
+</div><!-- /frame -->
+</main>
+
+<!-- ============ TWEAKS PANEL ============ -->
+<aside id="tweaks">
+  <div class="tw-head"><span>Tweaks · <b>Gallery lighting</b></span><button id="tw-close" aria-label="Close">×</button></div>
+  <div class="tw-body">
+    <div class="tw-row">
+      <div class="tw-label">Typeset</div>
+      <div class="toggle" id="tw-typeset">
+        <button data-v="terminal" class="active">Terminal</button>
+        <button data-v="gallery">Gallery</button>
+      </div>
+    </div>
+    <div class="tw-row">
+      <div class="tw-label">Accent — gallery lamp</div>
+      <div class="swatches" id="tw-accent"></div>
+    </div>
+    <div class="tw-row">
+      <div class="tw-label">Starfield</div>
+      <div class="toggle" id="tw-stars">
+        <button data-v="on" class="active">On</button>
+        <button data-v="off">Off</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<script>
+/* =====================================================================
+   PHYSICS MUSEUM — instrument layer
+   Single rAF loop. Demos pause when off-screen.
+   ===================================================================== */
+
+/* ------- KaTeX auto-render ------- */
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "\\[", right: "\\]", display: true },
+        { left: "\\(", right: "\\)", display: false }
+      ],
+      throwOnError: false
+    });
+  }
+});
+
+/* ------- highlight.js + line numbers ------- */
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.hljs) return;
+  document.querySelectorAll("pre code.language-csharp").forEach(el => {
+    hljs.highlightElement(el);
+    // Wrap each line for line-number gutter.
+    const html = el.innerHTML.split(/\r?\n/).map(l => `<span class="line">${l || " "}</span>`).join("");
+    el.innerHTML = html;
+  });
+});
+
+/* ------- HiDPI canvas setup ------- */
+function setupHiDPI(canvas) {
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(rect.width, canvas.width);
+  const h = Math.max(rect.height, canvas.height);
+  canvas.width  = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h, dpr };
+}
+
+/* ------- Visibility per demo ------- */
+/* IO is an optimization — pause off-screen demos when callbacks fire.
+   Default to visible so demos run even in iframes / contexts where IO
+   never fires its first callback. We also keep a per-frame
+   getBoundingClientRect() gate as a belt-and-braces fallback. */
+const visibility = new WeakMap();
+const io = ("IntersectionObserver" in window)
+  ? new IntersectionObserver(entries => {
+      for (const e of entries) visibility.set(e.target, e.isIntersecting);
+    }, { threshold: 0.05 })
+  : null;
+function isOnScreen(el) {
+  const r = el.getBoundingClientRect();
+  return r.bottom > 0 && r.top < (window.innerHeight || document.documentElement.clientHeight);
+}
+
+/* ------- DEMO REGISTRY ------- */
+const demos = [];
+function register(canvas, init, step, reset) {
+  const setup = setupHiDPI(canvas);
+  const d = { canvas, ctx: setup.ctx, w: setup.w, h: setup.h, init, step, reset };
+  init(d);
+  if (io) io.observe(canvas);
+  visibility.set(canvas, true);  // run by default; IO downgrades when offscreen
+  demos.push(d);
+  // Initial paint
+  if (d.step) d.step(d, 0);
+}
+
+/* ================ EXHIBIT I — KINEMATIC CATAPULT ================ */
+const cat = {
+  v: {x:0, y:0}, x0: {x:60, y: 0}, x: {x:60, y:0}, t: 0,
+  g: 9.81, flying: false, trail: [], landed: false, range: 0,
+  scale: 22 // px per metre
+};
+
+function catReset(d) {
+  cat.flying = false; cat.landed = false; cat.trail.length = 0;
+  cat.t = 0; cat.v.x = 0; cat.v.y = 0;
+  cat.x0 = { x: 60, y: d.h - 50 };
+  cat.x = { ...cat.x0 };
+  cat.range = 0;
+  $("#r1-v").textContent = "—";
+  $("#r1-range").textContent = "— m";
+  $("#r1-t").textContent = "0.00 s";
+}
+
+function catLaunch(d) {
+  cat.v.x = 3.5 + Math.random() * (6.8 - 3.5);
+  cat.v.y = 6.0 + Math.random() * (9.6 - 6.0);
+  cat.x = { ...cat.x0 };
+  cat.t = 0; cat.flying = true; cat.landed = false; cat.trail.length = 0;
+  $("#r1-v").textContent = `${cat.v.x.toFixed(2)}, ${cat.v.y.toFixed(2)} m/s`;
+}
+
+function catStep(d, dt) {
+  const ctx = d.ctx, w = d.w, h = d.h;
+  // bg grid
+  ctx.clearRect(0, 0, w, h);
+  drawGrid(ctx, w, h, 22, "rgba(255,211,152,0.05)");
+  // ground line
+  const groundY = h - 40;
+  ctx.strokeStyle = "rgba(255,178,61,0.5)";
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(20, groundY + 0.5); ctx.lineTo(w - 20, groundY + 0.5); ctx.stroke();
+  // tick marks every meter
+  ctx.fillStyle = "rgba(255,211,152,0.4)";
+  ctx.font = '10px "JetBrains Mono", monospace';
+  for (let m = 0; m <= 24; m += 2) {
+    const px = 60 + m * cat.scale;
+    if (px > w - 10) break;
+    ctx.fillRect(px, groundY + 2, 1, 4);
+    ctx.fillText(`${m}m`, px - 6, groundY + 18);
+  }
+
+  if (cat.flying) {
+    cat.t += dt;
+    cat.x.x = cat.x0.x + cat.v.x * cat.t * cat.scale;
+    cat.x.y = cat.x0.y - (cat.v.y * cat.t - 0.5 * cat.g * cat.t * cat.t) * cat.scale;
+    if (cat.x.y >= groundY - 6) {
+      cat.x.y = groundY - 6;
+      cat.flying = false; cat.landed = true;
+      cat.range = (cat.x.x - cat.x0.x) / cat.scale;
+      $("#r1-range").textContent = `${cat.range.toFixed(2)} m`;
+    }
+    cat.trail.push({ x: cat.x.x, y: cat.x.y, age: 0 });
+    if (cat.trail.length > 220) cat.trail.shift();
+    $("#r1-t").textContent = `${cat.t.toFixed(2)} s`;
+  }
+  // trail
+  for (let i = 0; i < cat.trail.length; i++) {
+    const p = cat.trail[i];
+    const a = i / cat.trail.length;
+    ctx.fillStyle = `rgba(255,178,61,${0.06 + a * 0.4})`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 1.2, 0, Math.PI * 2); ctx.fill();
+  }
+  // ball + glow
+  ctx.save();
+  const grd = ctx.createRadialGradient(cat.x.x, cat.x.y, 1, cat.x.x, cat.x.y, 22);
+  grd.addColorStop(0, "rgba(255,216,154,0.95)");
+  grd.addColorStop(0.4, "rgba(255,178,61,0.6)");
+  grd.addColorStop(1, "rgba(255,178,61,0)");
+  ctx.fillStyle = grd;
+  ctx.beginPath(); ctx.arc(cat.x.x, cat.x.y, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#FFE7B6";
+  ctx.beginPath(); ctx.arc(cat.x.x, cat.x.y, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // launch label
+  if (!cat.flying && !cat.landed) {
+    ctx.fillStyle = "rgba(184,177,156,0.75)";
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.fillText("Press LAUNCH to fire", 60, groundY - 14);
+  }
+}
+
+/* ================ EXHIBIT II — DRAG RACE ================ */
+const dr = {
+  light: { m: 10, x: 0, v: 0, finished: false, t: 0 },
+  heavy: { m: 100, x: 0, v: 0, finished: false, t: 0 },
+  thrust: 80, finishX: 28 /* metres */, scale: 18,
+  running: false, t: 0
+};
+
+function drReset(d) {
+  dr.light.x = 0; dr.light.v = 0; dr.light.finished = false; dr.light.t = 0;
+  dr.heavy.x = 0; dr.heavy.v = 0; dr.heavy.finished = false; dr.heavy.t = 0;
+  dr.running = false; dr.t = 0;
+  $("#r2-t1").textContent = "— s";
+  $("#r2-t2").textContent = "— s";
+  $("#r2-ratio").textContent = "— ×";
+}
+
+function drGo(d) {
+  drReset(d);
+  dr.running = true;
+}
+
+function drStep(d, dt) {
+  const ctx = d.ctx, w = d.w, h = d.h;
+  ctx.clearRect(0, 0, w, h);
+  drawGrid(ctx, w, h, 20, "rgba(255,211,152,0.04)");
+
+  const padL = 50, padR = 30;
+  const trackW = w - padL - padR;
+  const yLight = h * 0.38, yHeavy = h * 0.7;
+  // track lines
+  ctx.strokeStyle = "rgba(255,211,152,0.25)";
+  ctx.lineWidth = 1;
+  [yLight, yHeavy].forEach(y => {
+    ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  // start line
+  ctx.strokeStyle = "rgba(255,211,152,0.4)";
+  ctx.beginPath(); ctx.moveTo(padL, yLight - 28); ctx.lineTo(padL, yHeavy + 28); ctx.stroke();
+  // finish line — striped
+  const finishPx = padL + dr.finishX * dr.scale;
+  ctx.fillStyle = "#FFB23D";
+  for (let i = 0; i < 6; i++) {
+    ctx.fillRect(finishPx - 6, yLight - 28 + i * ((yHeavy + 56) / 6), 12, 4);
+  }
+  // labels
+  ctx.fillStyle = "rgba(184,177,156,0.8)";
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillText("START", padL - 26, yHeavy + 50);
+  ctx.fillText("FINISH 28 m", finishPx - 28, yHeavy + 50);
+  ctx.fillStyle = "rgba(255,178,61,0.8)";
+  ctx.fillText("LIGHT · 10 kg", padL, yLight - 38);
+  ctx.fillStyle = "rgba(108,224,240,0.8)";
+  ctx.fillText("HEAVY · 100 kg", padL, yHeavy - 38);
+
+  if (dr.running) {
+    dr.t += dt;
+    [["light", "#FFB23D"], ["heavy", "#6CE0F0"]].forEach(([k]) => {
+      const o = dr[k];
+      if (!o.finished) {
+        const a = dr.thrust / o.m;
+        o.v += a * dt;
+        o.x += o.v * dt;
+        o.t = dr.t;
+        if (o.x >= dr.finishX) { o.finished = true; o.x = dr.finishX; }
+      }
+    });
+    $("#r2-t1").textContent = dr.light.finished ? `${dr.light.t.toFixed(2)} s` : `${dr.t.toFixed(2)} s`;
+    $("#r2-t2").textContent = dr.heavy.finished ? `${dr.heavy.t.toFixed(2)} s` : `${dr.t.toFixed(2)} s`;
+    if (dr.light.finished && dr.heavy.finished) {
+      dr.running = false;
+      $("#r2-ratio").textContent = `${(dr.heavy.t / dr.light.t).toFixed(2)} ×`;
+    }
+  }
+  // draw cubes
+  drawDragCube(ctx, padL + dr.light.x * dr.scale, yLight, 24, "#FFB23D", dr.running && !dr.light.finished);
+  drawDragCube(ctx, padL + dr.heavy.x * dr.scale, yHeavy, 40, "#6CE0F0", dr.running && !dr.heavy.finished);
+}
+
+function drawDragCube(ctx, x, y, s, color, thrusting) {
+  ctx.save();
+  // thrust flame
+  if (thrusting) {
+    const grd = ctx.createLinearGradient(x - s/2 - 18, y, x - s/2, y);
+    grd.addColorStop(0, "rgba(255,178,61,0)");
+    grd.addColorStop(0.5, "rgba(255,178,61,0.7)");
+    grd.addColorStop(1, "rgba(255,216,154,0.95)");
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.moveTo(x - s/2, y - s/3);
+    ctx.lineTo(x - s/2 - (18 + Math.random()*10), y);
+    ctx.lineTo(x - s/2, y + s/3);
+    ctx.closePath(); ctx.fill();
+  }
+  // cube shadow / glow
+  const g = ctx.createRadialGradient(x, y, 1, x, y, s);
+  g.addColorStop(0, color + "33"); g.addColorStop(1, "transparent");
+  ctx.fillStyle = g;
+  ctx.fillRect(x - s, y - s, s * 2, s * 2);
+  // outline
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.fillStyle = "rgba(14,19,32,0.9)";
+  ctx.beginPath(); ctx.rect(x - s/2, y - s/2, s, s); ctx.fill(); ctx.stroke();
+  // top highlight
+  ctx.strokeStyle = color + "AA";
+  ctx.beginPath(); ctx.moveTo(x - s/2 + 2, y - s/2 + 4); ctx.lineTo(x + s/2 - 2, y - s/2 + 4); ctx.stroke();
+  ctx.restore();
+}
+
+/* ================ EXHIBIT III — SKYDIVER ================ */
+const sky = {
+  y: 60,       // current canvas y
+  v: 0,        // m/s
+  m: 1, g: 9.81, b: 0.2,
+  scale: 6,    // px per metre travelled (scroll)
+  cloud: 0
+};
+function skyReset(d) {
+  sky.y = 60; sky.v = 0; sky.b = 0.2; sky.cloud = 0;
+  $("#r3-v").textContent = "0.0 m/s";
+  $("#r3-b").textContent = "0.20";
+  $("#r3-vt").textContent = `${(sky.m*sky.g/sky.b).toFixed(1)} m/s`;
+  $("#b3-chute").textContent = "⛱ Deploy Parachute";
+  $("#b3-chute").disabled = false;
+}
+function skyChute(d) {
+  sky.b = 1.5;
+  $("#r3-b").textContent = "1.50";
+  $("#r3-vt").textContent = `${(sky.m*sky.g/sky.b).toFixed(1)} m/s`;
+  $("#b3-chute").textContent = "✓ Parachute Open";
+  $("#b3-chute").disabled = true;
+}
+function skyStep(d, dt) {
+  const ctx = d.ctx, w = d.w, h = d.h;
+  // physics: dv/dt = g - (b/m) v
+  sky.v += (sky.g - (sky.b / sky.m) * sky.v) * dt;
+  // visual: scroll camera = give illusion of falling. cloud field moves up.
+  sky.cloud += sky.v * sky.scale * dt;
+  // draw
+  ctx.clearRect(0, 0, w, h);
+  // sky gradient (dark on bottom — into the void)
+  const sg = ctx.createLinearGradient(0, 0, 0, h);
+  sg.addColorStop(0, "rgba(108,224,240,0.05)");
+  sg.addColorStop(0.7, "rgba(4,5,10,0)");
+  sg.addColorStop(1, "rgba(4,5,10,0.6)");
+  ctx.fillStyle = sg;
+  ctx.fillRect(0, 0, w, h);
+  // clouds / wind streaks
+  const stripeH = 80;
+  for (let i = -2; i < Math.ceil(h / stripeH) + 2; i++) {
+    const yLocal = (i * stripeH + (sky.cloud % stripeH)) % (h + stripeH * 2) - stripeH;
+    const seed = i * 13 + 7;
+    for (let s = 0; s < 4; s++) {
+      const sx = ((seed * 97 + s * 41) % (w - 40)) + 20;
+      const len = 18 + ((seed * 17 + s * 5) % 40);
+      ctx.strokeStyle = `rgba(184,177,156,${0.05 + (s%3)*0.04})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx, yLocal + (s * 19) % stripeH);
+      ctx.lineTo(sx + len, yLocal + (s * 19) % stripeH);
+      ctx.stroke();
+    }
+  }
+  // altitude axis
+  ctx.strokeStyle = "rgba(255,211,152,0.18)";
+  ctx.beginPath(); ctx.moveTo(40, 20); ctx.lineTo(40, h - 20); ctx.stroke();
+  ctx.fillStyle = "rgba(184,177,156,0.6)";
+  ctx.font = '10px "JetBrains Mono", monospace';
+  for (let i = 0; i < 12; i++) {
+    const y = 20 + i * ((h - 40) / 11);
+    ctx.fillRect(38, y, 4, 1);
+  }
+  ctx.fillText("v (m/s)", 48, 30);
+
+  // velocity bar (visual)
+  const maxV = 60;
+  const barH = Math.min(sky.v / maxV, 1) * (h - 60);
+  ctx.fillStyle = "rgba(255,178,61,0.18)";
+  ctx.fillRect(w - 36, h - 30 - barH, 8, barH);
+  ctx.fillStyle = "rgba(255,178,61,0.9)";
+  ctx.fillRect(w - 36, h - 32 - barH, 8, 2);
+  ctx.fillStyle = "rgba(184,177,156,0.7)";
+  ctx.fillText(`${sky.v.toFixed(1)}`, w - 56, h - 30 - barH - 4);
+
+  // skydiver figure centered
+  const cx = w / 2 + 30, cy = h / 2;
+  const chuteOpen = sky.b > 0.5;
+  if (chuteOpen) {
+    // parachute dome
+    ctx.save();
+    const cg = ctx.createLinearGradient(cx, cy - 80, cx, cy - 20);
+    cg.addColorStop(0, "rgba(255,216,154,0.95)");
+    cg.addColorStop(1, "rgba(255,178,61,0.5)");
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.moveTo(cx - 55, cy - 20);
+    ctx.quadraticCurveTo(cx, cy - 95, cx + 55, cy - 20);
+    ctx.lineTo(cx + 35, cy - 18);
+    ctx.quadraticCurveTo(cx, cy - 70, cx - 35, cy - 18);
+    ctx.closePath(); ctx.fill();
+    // dome panels
+    ctx.strokeStyle = "rgba(7,9,15,0.5)"; ctx.lineWidth = 1;
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cx + i * 18, cy - 20);
+      ctx.quadraticCurveTo(cx + i * 22, cy - 60, cx + i * 8, cy - 90);
+      ctx.stroke();
+    }
+    // strings
+    ctx.strokeStyle = "rgba(236,230,212,0.5)";
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cx + i * 22, cy - 20);
+      ctx.lineTo(cx + i * 4, cy + 4);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // body
+  ctx.save();
+  // glow
+  const gr = ctx.createRadialGradient(cx, cy + 8, 1, cx, cy + 8, 28);
+  gr.addColorStop(0, chuteOpen ? "rgba(255,216,154,0.4)" : "rgba(255,110,124,0.4)");
+  gr.addColorStop(1, "transparent");
+  ctx.fillStyle = gr;
+  ctx.beginPath(); ctx.arc(cx, cy + 8, 28, 0, Math.PI * 2); ctx.fill();
+  // head
+  ctx.fillStyle = "#ECE6D4";
+  ctx.beginPath(); ctx.arc(cx, cy + 4, 6, 0, Math.PI * 2); ctx.fill();
+  // body
+  ctx.strokeStyle = "#ECE6D4"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(cx, cy + 10); ctx.lineTo(cx, cy + 26); ctx.stroke();
+  // arms
+  ctx.beginPath();
+  if (chuteOpen) {
+    ctx.moveTo(cx - 10, cy + 14); ctx.lineTo(cx + 10, cy + 14);
+  } else {
+    ctx.moveTo(cx - 16, cy + 8); ctx.lineTo(cx + 16, cy + 8);
+  }
+  ctx.stroke();
+  // legs
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + 26); ctx.lineTo(cx - 8, cy + 38);
+  ctx.moveTo(cx, cy + 26); ctx.lineTo(cx + 8, cy + 38);
+  ctx.stroke();
+  ctx.restore();
+
+  $("#r3-v").textContent = `${sky.v.toFixed(1)} m/s`;
+}
+
+/* ================ EXHIBIT IV — IMPULSE SHOOTER ================ */
+const imp = {
+  blocks: [],
+  hits: 0,
+  J: 6,
+  g: 9.81,
+  floorY: 0,
+  scale: 1
+};
+function impInit(d) {
+  const w = d.w, h = d.h;
+  imp.floorY = h - 36;
+  imp.blocks = [
+    { cx: w * 0.22, cy: imp.floorY - 30, w: 56, h: 60,  m: 1.0, vx: 0, vy: 0, omega: 0, theta: 0, col: "#FFB23D" },
+    { cx: w * 0.5,  cy: imp.floorY - 24, w: 90, h: 48,  m: 1.6, vx: 0, vy: 0, omega: 0, theta: 0, col: "#6CE0F0" },
+    { cx: w * 0.78, cy: imp.floorY - 38, w: 44, h: 76,  m: 0.8, vx: 0, vy: 0, omega: 0, theta: 0, col: "#F26E7C" }
+  ];
+  imp.hits = 0;
+  $("#r4-hits").textContent = "0";
+  $("#r4-tau").textContent = "— N·m·s";
+  // click handler
+  d.canvas.addEventListener("click", e => {
+    const rect = d.canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    for (const b of imp.blocks) {
+      // transform click into block-local for rotated rect
+      const dx = mx - b.cx, dy = my - b.cy;
+      const c = Math.cos(-b.theta), s = Math.sin(-b.theta);
+      const lx = dx * c - dy * s, ly = dx * s + dy * c;
+      if (Math.abs(lx) <= b.w/2 && Math.abs(ly) <= b.h/2) {
+        // hit. Δv = J/m  upward. Δω = (r × J)/I, with r = hit - centre.
+        const Jx = 0, Jy = -imp.J * 80; // pixel-units impulse
+        const r = { x: dx, y: dy };
+        const I = b.m * (b.w * b.w + b.h * b.h) / 12;
+        b.vx += Jx / b.m;
+        b.vy += Jy / b.m;
+        const tau = (r.x * Jy - r.y * Jx);
+        b.omega += tau / I;
+        imp.hits++;
+        $("#r4-hits").textContent = `${imp.hits}`;
+        $("#r4-tau").textContent  = `${(tau / 80).toFixed(2)} N·m·s`;
+        break;
+      }
+    }
+  });
+}
+function impReset(d) {
+  impInit(d);
+}
+function impStep(d, dt) {
+  const ctx = d.ctx, w = d.w, h = d.h;
+  ctx.clearRect(0, 0, w, h);
+  drawGrid(ctx, w, h, 22, "rgba(255,211,152,0.04)");
+  // floor
+  ctx.strokeStyle = "rgba(255,178,61,0.4)";
+  ctx.beginPath(); ctx.moveTo(20, imp.floorY + 0.5); ctx.lineTo(w - 20, imp.floorY + 0.5); ctx.stroke();
+  // floor texture
+  ctx.fillStyle = "rgba(255,211,152,0.06)";
+  for (let x = 24; x < w - 20; x += 14) ctx.fillRect(x, imp.floorY + 3, 6, 1);
+
+  for (const b of imp.blocks) {
+    // physics
+    b.vy += imp.g * 32 * dt;       // gravity, px/s²
+    b.vx *= 0.998;
+    b.omega *= 0.998;
+    b.cx += b.vx * dt;
+    b.cy += b.vy * dt;
+    b.theta += b.omega * dt;
+    // floor collision (AABB of rotated rect approximated by bounding circle radius)
+    // Compute lowest corner y after rotation
+    const hw = b.w/2, hh = b.h/2;
+    const corners = [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]];
+    let lowest = -Infinity, lowestIdx = -1;
+    for (let i=0;i<4;i++) {
+      const [lx, ly] = corners[i];
+      const wx = b.cx + lx*Math.cos(b.theta) - ly*Math.sin(b.theta);
+      const wy = b.cy + lx*Math.sin(b.theta) + ly*Math.cos(b.theta);
+      if (wy > lowest) { lowest = wy; lowestIdx = i; }
+    }
+    if (lowest > imp.floorY) {
+      const overlap = lowest - imp.floorY;
+      b.cy -= overlap;
+      // simple restitution + friction
+      if (b.vy > 0) b.vy *= -0.35;
+      b.vx *= 0.85;
+      b.omega *= 0.7;
+      // tiny angular drift if essentially flat
+      if (Math.abs(b.omega) < 0.1 && Math.abs(b.vy) < 4) {
+        // settle theta toward nearest multiple of π/2
+        const target = Math.round(b.theta / (Math.PI/2)) * (Math.PI/2);
+        b.theta += (target - b.theta) * 0.06;
+      }
+    }
+    // walls
+    if (b.cx < hw + 10) { b.cx = hw + 10; b.vx = Math.abs(b.vx) * 0.5; }
+    if (b.cx > w - hw - 10) { b.cx = w - hw - 10; b.vx = -Math.abs(b.vx) * 0.5; }
+
+    // draw
+    ctx.save();
+    ctx.translate(b.cx, b.cy); ctx.rotate(b.theta);
+    // glow
+    const gd = ctx.createRadialGradient(0,0,1,0,0, Math.max(b.w,b.h));
+    gd.addColorStop(0, b.col + "55"); gd.addColorStop(1, "transparent");
+    ctx.fillStyle = gd; ctx.fillRect(-b.w, -b.h, b.w*2, b.h*2);
+    // body
+    ctx.fillStyle = "rgba(14,19,32,0.94)";
+    ctx.strokeStyle = b.col; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(-b.w/2, -b.h/2, b.w, b.h); ctx.fill(); ctx.stroke();
+    // centre mark
+    ctx.fillStyle = b.col + "AA";
+    ctx.beginPath(); ctx.arc(0, 0, 2, 0, Math.PI*2); ctx.fill();
+    // mass label
+    ctx.fillStyle = b.col;
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.fillText(`m=${b.m.toFixed(1)}`, -16, 4);
+    ctx.restore();
+  }
+
+  // instructions when idle
+  if (imp.hits === 0) {
+    ctx.fillStyle = "rgba(184,177,156,0.6)";
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.fillText("click a block — anywhere on it — to apply J = 6 N·s", 20, 22);
+  }
+}
+
+/* ================ EXHIBIT V — SPIN CABINET ================ */
+const spin = {
+  theta: 0, omega: 0, totalRev: 0, k: 0.6
+};
+function spinReset(d) {
+  spin.theta = 0; spin.omega = 0; spin.totalRev = 0;
+  $("#r5-w").textContent = "0.0 rad/s";
+  $("#r5-rev").textContent = "0.00";
+}
+function spinApply(d) { spin.omega += 18; }
+function spinStep(d, dt) {
+  const ctx = d.ctx, w = d.w, h = d.h;
+  // physics — exponential decay
+  spin.omega *= Math.exp(-spin.k * dt);
+  spin.theta += spin.omega * dt;
+  spin.totalRev = Math.abs(spin.theta) / (2 * Math.PI);
+
+  ctx.clearRect(0, 0, w, h);
+  drawGrid(ctx, w, h, 22, "rgba(255,211,152,0.04)");
+  // central pedestal
+  const cx = w/2, cy = h/2;
+  // dial circles
+  ctx.strokeStyle = "rgba(255,211,152,0.10)";
+  ctx.lineWidth = 1;
+  [60, 100, 140].forEach(r => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke(); });
+  // tick marks at every 30°
+  ctx.strokeStyle = "rgba(255,211,152,0.25)";
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * 142, cy + Math.sin(a) * 142);
+    ctx.lineTo(cx + Math.cos(a) * 150, cy + Math.sin(a) * 150);
+    ctx.stroke();
+  }
+  // angular velocity ring (cyan)
+  const ringR = 130;
+  const sweep = Math.min(Math.abs(spin.omega) / 80, 1) * Math.PI * 2;
+  ctx.strokeStyle = "rgba(108,224,240,0.7)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(cx, cy, ringR, -Math.PI/2, -Math.PI/2 + sweep * Math.sign(spin.omega || 1));
+  ctx.stroke();
+
+  // motion blur trail behind the square
+  for (let i = 6; i >= 1; i--) {
+    const a = spin.theta - spin.omega * dt * i * 1.6;
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(a);
+    ctx.strokeStyle = `rgba(255,178,61,${0.05 + (6-i)*0.02})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.rect(-48, -48, 96, 96); ctx.stroke();
+    ctx.restore();
+  }
+
+  // square
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(spin.theta);
+  // glow
+  const gg = ctx.createRadialGradient(0,0,1,0,0,90);
+  gg.addColorStop(0, "rgba(255,178,61,0.35)"); gg.addColorStop(1, "transparent");
+  ctx.fillStyle = gg; ctx.fillRect(-90,-90,180,180);
+  // body
+  ctx.fillStyle = "rgba(14,19,32,0.95)";
+  ctx.strokeStyle = "#FFB23D"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.rect(-48, -48, 96, 96); ctx.fill(); ctx.stroke();
+  // inner cross
+  ctx.strokeStyle = "rgba(255,178,61,0.55)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-48, 0); ctx.lineTo(48, 0);
+  ctx.moveTo(0, -48); ctx.lineTo(0, 48);
+  ctx.stroke();
+  // arrow indicator
+  ctx.fillStyle = "#FFE7B6";
+  ctx.beginPath();
+  ctx.moveTo(38, 0); ctx.lineTo(52, -6); ctx.lineTo(52, 6); ctx.closePath(); ctx.fill();
+  // I label
+  ctx.fillStyle = "rgba(184,177,156,0.7)";
+  ctx.font = '11px "JetBrains Mono", monospace';
+  ctx.fillText("I = 1/6", -16, 32);
+  ctx.restore();
+
+  // axis label
+  ctx.fillStyle = "rgba(108,224,240,0.7)";
+  ctx.font = '10px "JetBrains Mono", monospace';
+  ctx.fillText("ω", cx + 134, cy - ringR + 4);
+
+  $("#r5-w").textContent = `${spin.omega.toFixed(1)} rad/s`;
+  $("#r5-rev").textContent = spin.totalRev.toFixed(2);
+}
+
+/* ================ Helpers ================ */
+function drawGrid(ctx, w, h, step, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = 1;
+  for (let x = step; x < w; x += step) {
+    ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke();
+  }
+  for (let y = step; y < h; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke();
+  }
+}
+function $(sel) { return document.querySelector(sel); }
+
+/* ================ Register demos ================ */
+document.addEventListener("DOMContentLoaded", () => {
+  register(document.getElementById("c1"), catReset, catStep, catReset);
+  register(document.getElementById("c2"), drReset,  drStep,  drReset);
+  register(document.getElementById("c3"), skyReset, skyStep, skyReset);
+  register(document.getElementById("c4"), impInit,  impStep, impReset);
+  register(document.getElementById("c5"), spinReset, spinStep, spinReset);
+
+  // Controls
+  $("#b1-launch").onclick = () => catLaunch(demos[0]);
+  $("#b1-reset" ).onclick = () => catReset(demos[0]);
+
+  $("#b2-go"   ).onclick = () => drGo(demos[1]);
+  $("#b2-reset").onclick = () => drReset(demos[1]);
+
+  $("#b3-chute").onclick = () => skyChute(demos[2]);
+  $("#b3-reset").onclick = () => skyReset(demos[2]);
+
+  $("#b4-reset").onclick = () => impReset(demos[3]);
+
+  $("#b5-spin" ).onclick = () => spinApply(demos[4]);
+  $("#b5-reset").onclick = () => spinReset(demos[4]);
+
+  // Master reset
+  $("#btn-reset-all").onclick = () => {
+    catReset(demos[0]); drReset(demos[1]); skyReset(demos[2]); impReset(demos[3]); spinReset(demos[4]);
+    flashPlinth();
+  };
+
+  // rAF loop
+  let last = performance.now();
+  function tick(t) {
+    const dt = Math.min((t - last) / 1000, 0.05); // clamp to avoid spiral on tab return
+    last = t;
+    for (const d of demos) {
+      // IO may never have reported — also gate on actual viewport rect.
+      if (visibility.get(d.canvas) && isOnScreen(d.canvas)) {
+        d.step(d, dt);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+});
+
+function flashPlinth() {
+  const states = document.querySelectorAll("[data-plinth]");
+  states.forEach((s, i) => {
+    s.textContent = "reset"; s.classList.remove("idle");
+    setTimeout(() => { s.textContent = "idle"; s.classList.add("idle"); }, 1400 + i*120);
+  });
+}
+
+/* ===================================================================
+   TWEAKS
+   =================================================================== */
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "cyan",
+  "stars": "on",
+  "typeset": "terminal"
+}/*EDITMODE-END*/;
+
+const ACCENTS = {
+  amber:   { "--amber":"#FFB23D","--amber-hi":"#FFD89A","--amber-low":"#8A5E1F" },
+  rose:    { "--amber":"#F26E7C","--amber-hi":"#FFC1C8","--amber-low":"#7C2A33" },
+  phosphor:{ "--amber":"#9BE48A","--amber-hi":"#D6F6CB","--amber-low":"#3D6E33" },
+  cyan:    { "--amber":"#6CE0F0","--amber-hi":"#BCEFF6","--amber-low":"#2B7D89" }
+};
+
+(function tweaks(){
+  const state = { ...TWEAK_DEFAULTS };
+  const panel = document.getElementById("tweaks");
+
+  // Listener FIRST.
+  window.addEventListener("message", (e) => {
+    const d = e.data;
+    if (!d) return;
+    if (d.type === "__activate_edit_mode")   panel.classList.add("show");
+    if (d.type === "__deactivate_edit_mode") panel.classList.remove("show");
+  });
+  // Then announce.
+  try { window.parent.postMessage({type:"__edit_mode_available"}, "*"); } catch(_){}
+  document.getElementById("tw-close").onclick = () => {
+    panel.classList.remove("show");
+    try { window.parent.postMessage({type:"__edit_mode_dismissed"}, "*"); } catch(_){}
+  };
+
+  // Build accent swatches
+  const swWrap = document.getElementById("tw-accent");
+  Object.keys(ACCENTS).forEach(k => {
+    const b = document.createElement("button");
+    b.dataset.k = k;
+    b.title = k;
+    const c = document.createElement("span"); c.className = "sw";
+    c.style.background = ACCENTS[k]["--amber"];
+    b.appendChild(c);
+    if (state.accent === k) b.classList.add("active");
+    b.onclick = () => set("accent", k);
+    swWrap.appendChild(b);
+  });
+
+  // Starfield toggle
+  document.querySelectorAll("#tw-stars button").forEach(b => {
+    if (b.dataset.v === state.stars) b.classList.add("active");
+    b.onclick = () => set("stars", b.dataset.v);
+  });
+
+  // Typeset toggle
+  document.querySelectorAll("#tw-typeset button").forEach(b => {
+    b.classList.toggle("active", b.dataset.v === state.typeset);
+    b.onclick = () => set("typeset", b.dataset.v);
+  });
+
+  function set(key, value) {
+    state[key] = value;
+    apply();
+    try { window.parent.postMessage({type:"__edit_mode_set_keys", edits:{[key]: value}}, "*"); } catch(_){}
+  }
+
+  function apply() {
+    const a = ACCENTS[state.accent] || ACCENTS.amber;
+    for (const [k,v] of Object.entries(a)) document.documentElement.style.setProperty(k, v);
+    document.body.style.setProperty("--stars-opacity", state.stars === "on" ? "0.55" : "0");
+    // Toggle starfield by toggling ::before opacity via CSS var
+    if (state.stars === "off") {
+      document.body.classList.add("no-stars");
+    } else {
+      document.body.classList.remove("no-stars");
+    }
+    // sync UI
+    document.querySelectorAll("#tw-accent button").forEach(b => b.classList.toggle("active", b.dataset.k === state.accent));
+    document.querySelectorAll("#tw-stars button").forEach(b => b.classList.toggle("active", b.dataset.v === state.stars));
+    document.querySelectorAll("#tw-typeset button").forEach(b => b.classList.toggle("active", b.dataset.v === state.typeset));
+    document.body.classList.toggle("terminal", state.typeset === "terminal");
+  }
+  apply();
+})();
+</script>
+
+<style>
+body.no-stars::before { opacity: 0 !important; }
+</style>
+
+</body>
+</html>
