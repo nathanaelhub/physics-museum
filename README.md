@@ -46,7 +46,7 @@ An interactive Unity 6 sandbox that turns introductory mechanics into walk-up ex
 ### Open the project
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/nathanaelhub/physics-museum.git
 ```
 
 Open Unity Hub → **Add project from disk** → select the cloned folder. The Editor will generate `Library/`, `Packages/manifest.json`, `ProjectSettings/`, and the `.csproj`/`.sln` on first open.
@@ -90,9 +90,9 @@ physics-museum/
             └── ExhibitResetManager.cs   # snapshot & restore every exhibit
 docs/                                    # served by GitHub Pages
 ├── .nojekyll                            # disable Jekyll so Unity assets aren't dropped
-├── index.html                           # placeholder until the WebGL build lands here
-├── Build/                               # (Unity WebGL output — created by the editor)
-├── TemplateData/                        # (Unity WebGL output — created by the editor)
+├── index.html                           # the live catalogue site (exhibits + canvas demos)
+├── favicon.svg
+├── play/                                # (Unity WebGL output — created by the editor)
 └── screenshots/                         # GIFs / stills referenced from this README
 ```
 
@@ -100,14 +100,14 @@ docs/                                    # served by GitHub Pages
 
 ## Building for the Web (GitHub Pages)
 
-The live demo is served from the [`docs/`](./docs) folder of this repo via GitHub Pages. To refresh it with your latest scene:
+The live site is served from the [`docs/`](./docs) folder of this repo via GitHub Pages — `docs/index.html` is the catalogue page (don't overwrite it). To publish a playable WebGL build alongside it:
 
 ### 1. Build WebGL in Unity
 
 1. **File → Build Settings → WebGL → Switch Platform.**
 2. **Player Settings → Publishing Settings → Compression Format: `Disabled`** *(or `Gzip` with Decompression Fallback enabled).* GitHub Pages doesn't serve gzip/brotli `Content-Encoding` headers for `.unityweb` files, so the browser has to handle decompression itself.
 3. Add every exhibit scene to **Scenes in Build**.
-4. **Build** → output folder: `docs/` (overwrite the placeholder `index.html`).
+4. **Build** → output folder: `docs/play/` (keeps the catalogue page at the root; the build gets its own `index.html` at `/physics-museum/play/`).
 
 ### 2. Commit & push
 
