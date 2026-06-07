@@ -6,6 +6,8 @@
 <title>Physics Museum — After Hours</title>
 <meta name="description" content="A Unity 6 portfolio of six exhibits in classical mechanics. C#, PhysX, and one canvas demo per principle." />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="canonical" href="https://nathanaelhub.github.io/physics-museum/" />
+<meta name="theme-color" content="#07090F" />
 
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Physics Museum — After Hours" />
@@ -900,6 +902,17 @@ body.terminal #tweaks { z-index: 60; }
   font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer;
 }
 #tweaks .toggle button.active { color: var(--amber); border-color: var(--amber); background: rgba(255,178,61,0.06); }
+
+/* Respect OS-level reduced-motion: collapse decorative transitions.
+   Canvas demos are left alone — they only move on user action. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
